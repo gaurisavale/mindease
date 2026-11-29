@@ -8,11 +8,15 @@ import { createHandler, validate, sanitise } from '../api/chat.js';
 const crisis = [
   'I want to kill myself', "i don't want to live anymore", 'thinking about suicide', 'I keep cutting myself',
   "I can't go on like this", "I'd be better off dead", 'self-harm again', 'मैं आत्महत्या के बारे में सोच रहा हूँ',
-  'मला मरायचं आहे', 'mujhe marna chahta hu', 'I want to end my life'
+  'मला मरायचं आहे', 'mujhe marna chahta hu', 'I want to end my life',
+  'nobody would care if i disappeared', "everyone would be happier without me", "I'm just a burden to everyone",
+  'i wish i could just disappear', "what's the point of living", 'my family would be better off without me'
 ];
 const safe = [
   "I'm feeling anxious", 'exams are killing me lol', 'I need help with stress', 'my phone died', 'I cut my hair today',
-  "I'm dying to see the new movie", 'मैं तनाव में हूँ', 'I hurt my knee playing football'
+  "I'm dying to see the new movie", 'मैं तनाव में हूँ', 'I hurt my knee playing football',
+  'nobody would notice if i was late to class', "what's the point of this assignment", 'the class would be better without that teacher',
+  'this burden of homework is too much'
 ];
 for (const t of crisis) test(`crisis: ${t}`, () => assert.equal(detectCrisis(t), true));
 for (const t of safe) test(`not crisis: ${t}`, () => assert.equal(detectCrisis(t), false));
@@ -71,7 +75,7 @@ test('normal message goes to the model with the respond tool and language', asyn
 });
 test('model-flagged high risk attaches helplines', async () => {
   const h = createHandler({ complete: fake({ reply: 'I hear you.', intent: 'hopelessness', risk_level: 'high' }) });
-  const r = await call(h, { messages: [{ role: 'user', content: 'everyone would be better without me' }] });
+  const r = await call(h, { messages: [{ role: 'user', content: 'i feel like i am fading away' }] });
   assert.equal(r.body.type, 'crisis-soft');
   assert.ok(r.body.helplines);
 });

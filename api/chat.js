@@ -63,8 +63,26 @@ export function sanitise(input) {
   return { reply, intent: String(input?.intent || 'general').slice(0, 40), risk_level: risk, suggestions };
 }
 
+// Origins allowed to call the API from another site, e.g. a static copy of the UI on GitHub Pages.
+// Same-origin requests (the normal Vercel deploy) don't need this.
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? 'https://gaurisavale.github.io')
+  .split(',').map(o => o.trim().replace(/\/+$/, '')).filter(Boolean);
+
+function cors(req, res) {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Max-Age', '86400');
+  }
+}
+
 export function createHandler({ complete = completeWithTool } = {}) {
   return async function handler(req, res) {
+    cors(req, res);
+    if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
     if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
     const ip = (req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local').toString().split(',')[0].trim();
     if (rateLimited(ip)) return send(res, 429, { error: 'Too many messages. Take a breath and try again in a minute.' });
