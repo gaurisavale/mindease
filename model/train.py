@@ -22,8 +22,9 @@ import torch.nn.functional as F
 from tokenizer import BPE, INTENTS, RISKS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "data")
-ART = os.path.join(HERE, "artifacts")
+DATA = os.environ.get("DATA_DIR") or os.path.join(HERE, "data")
+ART = os.environ.get("ART_DIR") or os.path.join(HERE, "artifacts")
+TEST_DATA = os.environ.get("TEST_DIR") or os.path.join(HERE, "data")  # ablations are all scored on the standard test set
 
 CFG = dict(vocab_size=1400, block=160, n_layer=4, n_head=4, d=160, dropout=0.1)
 TRAIN = dict(batch=48, steps=int(os.environ.get("STEPS", 4500)), lr=3e-3, min_lr=2e-4, warmup=150, wd=0.05, seed=1337,
@@ -117,7 +118,7 @@ def batches(rows, bs, pad, rng):
 
 
 def load(name):
-    with open(os.path.join(DATA, f"{name}.jsonl"), encoding="utf-8") as fh:
+    with open(os.path.join(TEST_DATA if name == "test" else DATA, f"{name}.jsonl"), encoding="utf-8") as fh:
         return [json.loads(l) for l in fh]
 
 

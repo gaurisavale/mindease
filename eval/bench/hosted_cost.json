@@ -1,0 +1,23 @@
+{
+ "assumptions": {
+  "chars_per_token": 4.0,
+  "turns": 8,
+  "user_tokens": 20,
+  "bot_tokens": 90,
+  "system_and_tool_tokens": 1276
+ },
+ "per_session_tokens": {
+  "input": 13452,
+  "output": 720
+ },
+ "per_10k_sessions_usd": {
+  "Gemini 3.1 Flash-Lite (paid tier)": 44.43,
+  "OpenAI GPT-5 nano": 9.61,
+  "Groq Llama 3.1 8B Instant (last public list price)": 7.3,
+  "MindEase on-device": 0.0
+ },
+ "message_egress": {
+  "hosted": "every message and the last 16 turns leave the device",
+  "on-device": "none"
+ }
+}

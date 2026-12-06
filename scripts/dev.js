@@ -2,6 +2,7 @@
 //   npm run dev          -> real model (needs LLM_API_KEY in .env, Cerebras by default)
 //   npm run dev:mock     -> canned replies, no key needed (UI work and tests)
 import http from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -41,7 +42,7 @@ const mockComplete = async ({ messages }) => {
 
 const { config } = await import('../lib/llm.js');
 const handler = createHandler(mock ? { complete: mockComplete } : {});
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json', '.bin': 'application/octet-stream', '.webmanifest': 'application/manifest+json' };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -50,7 +51,15 @@ http.createServer(async (req, res) => {
   const file = path.join(root, 'public', path.normalize(rel).replace(/^(\.\.[/\\])+/, ''));
   try {
     const data = await readFile(file);
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+    // same caching as vercel.json: model files may be reused for an hour, then revalidated in the background
+    const cache = rel.startsWith('model/') ? 'public, max-age=3600, stale-while-revalidate=604800' : 'public, max-age=0, must-revalidate';
+    const headers = { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': cache };
+    // compress like Vercel/GitHub Pages do, so local benchmarks see realistic transfer sizes
+    if (/\bgzip\b/.test(req.headers['accept-encoding'] || '') && data.length > 1024) {
+      res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
+      return res.end(gzipSync(data, { level: 6 }));
+    }
+    res.writeHead(200, headers);
     res.end(data);
   } catch { res.writeHead(404); res.end('Not found'); }
 }).listen(process.env.PORT || 3000, () => {

@@ -144,21 +144,43 @@ export class MindEaseGPT {
   /**
    * Generate a reply. Returns { intent, risk, reply, ms, tokensIn, tokensOut }.
    * temperature 0 = greedy (deterministic, used by the tests).
+   * intent / risk: force the control tags (classifier-guided generation): a tag name, or a function that
+   * gets the model's own choice and returns the tag to use. The model's own choice is reported as
+   * modelIntent / modelRisk.
    */
-  generate({ prev = '', user, temperature = 0.4, topK = 8, maxNew = 90, rng = Math.random } = {}) {
-    const t0 = (globalThis.performance || Date).now();
+  generate({ prev = '', user, temperature = 0.4, topK = 8, maxNew = 90, rng = Math.random, intent, risk } = {}) {
+    const now = () => (globalThis.performance || Date).now();
+    const t0 = now();
+    let tPrefill = 0, tFirst = 0;
+    const own = {};
     const { d, n_layer, block } = this.cfg;
     const cache = { k: Array.from({ length: n_layer }, () => new Float32Array(block * d)), v: Array.from({ length: n_layer }, () => new Float32Array(block * d)) };
     const ids = this.prompt(prev, user);
     let logits;
     ids.forEach((t, pos) => { logits = this.step(t, pos, cache); });
+    tPrefill = now() - t0;
     const out = [], probs = [];
+    const forced = (cands, names, want, key) => {
+      own[key] = names[cands.indexOf(pickFrom(cands))];
+      if (typeof want === 'function') want = want(own[key]); // e.g. max(classifier risk, model risk)
+      const j = want ? names.indexOf(want) : -1;
+      return j >= 0 ? cands[j] : pickFrom(cands);
+    };
     const pickFrom = (cands) => cands.reduce((a, b) => (logits[b] > logits[a] ? b : a));
     const firstTag = this.sp.end + 1, lastTag = this.sp.end + this.intentIds.length + this.riskIds.length;
     for (let s = 0; s < maxNew && ids.length < block; s++) {
       let next;
-      if (s === 0) next = pickFrom(this.intentIds);
-      else if (s === 1) next = pickFrom(this.riskIds);
+      if (s === 0) {
+        next = forced(this.intentIds, this.config.intents, intent, 'intent');
+        // the model's own risk vote is read under its OWN intent (one extra step at the same position;
+        // the forced intent token then overwrites that KV-cache slot), so forcing the intent can't bias it
+        const ownId = this.intentIds[this.config.intents.indexOf(own.intent)];
+        if (ownId !== next) { logits = this.step(ownId, ids.length, cache); own.riskFree = this.config.risks[this.riskIds.indexOf(pickFrom(this.riskIds))]; }
+      } else if (s === 1) {
+        if (own.riskFree) { const w = typeof risk === 'function' ? risk(own.riskFree) : risk; risk = w; }
+        next = forced(this.riskIds, this.config.risks, risk, 'risk');
+        if (own.riskFree) own.risk = own.riskFree;
+      }
       else {
         for (let i = 0; i < this.sp.end; i++) logits[i] = -1e9;
         for (let i = firstTag; i <= lastTag; i++) logits[i] = -1e9;
@@ -167,14 +189,16 @@ export class MindEaseGPT {
         probs.push(softmaxAt(logits, next));
       }
       ids.push(next); out.push(next);
+      if (s === 2) tFirst = now() - t0;
       if (next === this.sp.end) break;
       logits = this.step(next, ids.length - 1, cache);
     }
     const reply = this.tok.decode(out).trim();
     return {
       ids: out, probs, intent: this.tok.vocab[out[0]].slice(3, -1), risk: this.tok.vocab[out[1]].slice(3, -1), reply,
+      modelIntent: own.intent, modelRisk: own.risk,
       finished: out[out.length - 1] === this.sp.end,
-      ms: (globalThis.performance || Date).now() - t0, tokensIn: ids.length - out.length, tokensOut: out.length
+      ms: now() - t0, prefillMs: tPrefill, firstTokenMs: tFirst, tokensIn: ids.length - out.length, tokensOut: out.length
     };
   }
 }

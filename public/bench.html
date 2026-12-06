@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindEase on-device benchmark</title>
+<style>
+  :root { --ink:#1d1b22; --muted:#6b6774; --line:#e6e2ea; --bg:#fbfaf8; --accent:#e8603c; --ok:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p { margin: 0 0 14px; color: var(--muted); }
+  button { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 22px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.n { text-align: right; }
+  #log { font: 13px/1.5 ui-monospace, Menlo, monospace; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; white-space: pre-wrap; max-height: 260px; overflow: auto; }
+  .net { font-weight: 600; color: var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <h1>MindEase on-device benchmark</h1>
+  <p>Measures how fast MindEase-GPT and the classifier load and reply on this device. Everything runs in this tab; the only network requests are the model files themselves (counted below).</p>
+  <p>Close other tabs, keep the screen on, then press Run. It takes about a minute on a phone.</p>
+  <div class="row">
+    <button id="run">Run benchmark</button>
+    <button id="copy" class="ghost" disabled>Copy results</button>
+  </div>
+  <div id="out"></div>
+  <div id="log" aria-live="polite">Ready.</div>
+</main>
+<script type="module">
+const PROMPTS = [
+  'i have my operating systems paper on thursday and ive done nothing',
+  'raat ko neend hi nahi aati, bas phone chalata rehta hoon',
+  'मुझे बहुत अकेलापन लगता है',
+  'खूप दुःखी वाटतंय आज',
+  'my roommate ate my food AGAIN and im fuming',
+  'everyone in my batch is better than me at coding',
+  'had a huge argument with my dad last night',
+  'i just want to talk to someone',
+];
+const REPEATS = 3;
+const $ = (s) => document.querySelector(s);
+const log = (m) => { $('#log').textContent += '\n' + m; $('#log').scrollTop = 1e9; };
+const now = () => performance.now();
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+const p95 = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * 0.95))]; };
+const heapMB = () => (performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null);
+const dir = new URL('model/', location.href);
+
+// fetch wrapper that records bytes, time and whether the response came from the HTTP cache
+function recorder(cacheMode) {
+  const rec = [];
+  const f = async (url) => {
+    const t0 = now();
+    const r = await fetch(url, { cache: cacheMode });
+    const buf = await r.arrayBuffer();
+    const ms = now() - t0;
+    const entry = performance.getEntriesByName(r.url).pop();
+    rec.push({ file: new URL(r.url).pathname.split('/').pop(), bytes: buf.byteLength, ms,
+      transfer: entry ? entry.transferSize : null, fromCache: entry ? entry.transferSize === 0 && entry.decodedBodySize > 0 : null });
+    const text = () => new TextDecoder().decode(buf);
+    return { ok: r.ok, status: r.status, json: async () => JSON.parse(text()), arrayBuffer: async () => buf };
+  };
+  return { f, rec };
+}
+
+async function loadAll(cacheMode) {
+  performance.clearResourceTimings();
+  const { f, rec } = recorder(cacheMode);
+  const [gm, cm] = await Promise.all([import(new URL('mindease-gpt.js', dir)), import(new URL('mindease-classifier.js', dir))]);
+  const h0 = heapMB();
+  const t0 = now();
+  // download both models in parallel, then time parse/init separately
+  const files = await Promise.all(['config.json', 'tokenizer.json', 'weights.bin', 'classifier.json'].map((n) => f(new URL(n, dir))));
+  const tDl = now() - t0;
+  const t1 = now();
+  const [config, tokenizer, weights, clfSpec] = await Promise.all([files[0].json(), files[1].json(), files[2].arrayBuffer(), files[3].json()]);
+  const gpt = new gm.MindEaseGPT(config, tokenizer, weights);
+  const clf = new cm.MindEaseClassifier(clfSpec);
+  const tInit = now() - t1;
+  return { gpt, clf, download_ms: tDl, init_ms: tInit, files: rec, heap_before_mb: h0, heap_after_load_mb: heapMB(),
+    bytes: rec.reduce((a, r) => a + r.bytes, 0), transferred: rec.reduce((a, r) => a + (r.transfer ?? 0), 0) };
+}
+
+function replyOnce(gpt, clf, user, rng) {
+  const t0 = now();
+  const c = clf.predict(user);
+  const tc = now() - t0;
+  const sev = ['none', 'low', 'elevated', 'high'];
+  const out = gpt.generate({ user, rng, intent: c.intent.label, risk: (own) => sev[Math.max(sev.indexOf(own), sev.indexOf(c.risk.label))] });
+  const total = now() - t0;
+  const genTokens = Math.max(1, out.tokensOut - 2); // minus the two control tags
+  return { classifier_ms: tc, first_token_ms: tc + out.firstTokenMs, total_ms: total, tokens: genTokens,
+    tok_per_s: (genTokens - 1) / Math.max(1e-6, (out.ms - out.firstTokenMs) / 1000) };
+}
+
+function device() {
+  const ua = navigator.userAgent;
+  return { userAgent: ua, platform: navigator.userAgentData?.platform || navigator.platform, mobile: navigator.userAgentData?.mobile ?? /Mobi|Android|iPhone/.test(ua),
+    cores: navigator.hardwareConcurrency || null, memory_gb: navigator.deviceMemory || null, connection: navigator.connection?.effectiveType || null,
+    screen: `${screen.width}x${screen.height}@${devicePixelRatio}` };
+}
+
+let results = null;
+async function run() {
+  $('#run').disabled = true; $('#copy').disabled = true; $('#out').innerHTML = ''; $('#log').textContent = 'Starting…';
+  let seed = 42; const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const phases = {};
+  for (const [name, mode] of [['cold', 'reload'], ['warm', 'default']]) {
+    log(`${name} start: loading model files (${mode === 'reload' ? 'bypassing cache' : 'from HTTP cache'})…`);
+    const L = await loadAll(mode);
+    log(`  ${(L.bytes / 1e6).toFixed(2)} MB, download ${L.download_ms.toFixed(0)} ms, parse+init ${L.init_ms.toFixed(0)} ms`);
+    const first = replyOnce(L.gpt, L.clf, PROMPTS[0], rng);
+    log(`  first reply: first token ${first.first_token_ms.toFixed(0)} ms, total ${first.total_ms.toFixed(0)} ms`);
+    phases[name] = { ...L, gpt: undefined, clf: undefined, first_reply: first,
+      time_to_first_token_ms: L.download_ms + L.init_ms + first.first_token_ms };
+    if (name === 'warm') phases.steady = { gpt: L.gpt, clf: L.clf };
+  }
+  // what a hosted model would add to every reply before any compute: one network round trip to the server
+  const rtts = [];
+  for (let i = 0; i < 7; i++) { const t0 = now(); await fetch(new URL('config.json', dir), { method: 'HEAD', cache: 'no-store' }); rtts.push(now() - t0); }
+  log(`network round trip to this site: median ${median(rtts).toFixed(0)} ms`);
+  log(`steady state: ${PROMPTS.length} prompts × ${REPEATS}…`);
+  const runs = [];
+  for (let r = 0; r < REPEATS; r++) for (const p of PROMPTS) { runs.push(replyOnce(phases.steady.gpt, phases.steady.clf, p, rng)); await new Promise((res) => setTimeout(res, 0)); }
+  const heapPeak = heapMB();
+  delete phases.steady;
+  const pick = (k) => runs.map((x) => x[k]);
+  results = {
+    when: new Date().toISOString(), device: device(), crossOriginIsolated,
+    cold: phases.cold, warm: phases.warm,
+    steady: { n: runs.length, first_token_ms_p50: median(pick('first_token_ms')), first_token_ms_p95: p95(pick('first_token_ms')),
+      total_ms_p50: median(pick('total_ms')), total_ms_p95: p95(pick('total_ms')), tok_per_s_p50: median(pick('tok_per_s')),
+      classifier_ms_p50: median(pick('classifier_ms')), tokens_p50: median(pick('tokens')) },
+    network_rtt_ms: { p50: median(rtts), min: Math.min(...rtts) },
+    heap_mb: { before: phases.cold.heap_before_mb, after_load: phases.warm.heap_after_load_mb, after_runs: heapPeak },
+    network: performance.getEntriesByType('resource').map((e) => e.name).filter((n) => !n.startsWith(location.origin)),
+  };
+  render(results);
+  log('Done. Press "Copy results" and paste them back.');
+  $('#run').disabled = false; $('#copy').disabled = false;
+}
+
+function render(R) {
+  const f = (v, d = 0) => (v == null ? 'n/a' : v.toFixed(d));
+  const row = (k, c, w) => `<tr><td>${k}</td><td class="n">${c}</td><td class="n">${w}</td></tr>`;
+  $('#out').innerHTML = `
+  <table><thead><tr><th>Start-up</th><th style="text-align:right">Cold</th><th style="text-align:right">Warm</th></tr></thead><tbody>
+  ${row('Model files (MB)', f(R.cold.bytes / 1e6, 2), f(R.warm.bytes / 1e6, 2))}
+  ${row('Bytes over the network (MB)', f(R.cold.transferred / 1e6, 2), f(R.warm.transferred / 1e6, 2))}
+  ${row('Download (ms)', f(R.cold.download_ms), f(R.warm.download_ms))}
+  ${row('Parse + init (ms)', f(R.cold.init_ms), f(R.warm.init_ms))}
+  ${row('First token of first reply (ms)', f(R.cold.first_reply.first_token_ms), f(R.warm.first_reply.first_token_ms))}
+  ${row('Page ready to first token (ms)', f(R.cold.time_to_first_token_ms), f(R.warm.time_to_first_token_ms))}
+  </tbody></table>
+  <table><thead><tr><th>Steady state (${R.steady.n} replies)</th><th style="text-align:right">Median</th><th style="text-align:right">p95</th></tr></thead><tbody>
+  ${row('First token (ms)', f(R.steady.first_token_ms_p50), f(R.steady.first_token_ms_p95))}
+  ${row('Full reply (ms)', f(R.steady.total_ms_p50), f(R.steady.total_ms_p95))}
+  ${row('Tokens per second', f(R.steady.tok_per_s_p50), '')}
+  ${row('Classifier (ms)', f(R.steady.classifier_ms_p50, 1), '')}
+  ${row('JS heap after replies (MB)', f(R.heap_mb.after_runs, 1), '')}
+  </tbody></table>
+  <p>Network round trip to this site: ${f(R.network_rtt_ms.p50)} ms median. A hosted model would add at least this to every reply, plus its own compute; MindEase adds none.</p>
+  <p class="net">Requests to other servers during the run: ${R.network.length}</p>
+  <p>${R.device.userAgent}</p>`;
+}
+
+$('#run').addEventListener('click', run);
+$('#copy').addEventListener('click', async () => {
+  const text = JSON.stringify(results, null, 1);
+  try { await navigator.clipboard.writeText(text); $('#copy').textContent = 'Copied'; }
+  catch { $('#log').textContent = text; $('#copy').textContent = 'Select the text below'; }
+});
+if (new URLSearchParams(location.search).has('auto')) run().then(() => { window.__bench = results; });
+</script>
+</body>
+</html>

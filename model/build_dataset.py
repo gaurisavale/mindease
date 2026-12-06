@@ -27,7 +27,11 @@ import re
 from collections import Counter
 
 SEED = 7
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+OUT = os.environ.get("DATA_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+# Ablation switches (paper experiments): drop one data-construction technique.
+NO_FRAMES = os.environ.get("NO_FRAMES") == "1"   # no compositional key-phrase x frame examples
+NO_CTX = os.environ.get("NO_CTX") == "1"         # no unrelated previous-turn context
+NO_NOISE = os.environ.get("NO_NOISE") == "1"     # no typing-noise augmentation
 TOLL = "Tele-MANAS (14416, free and 24/7)"
 
 S = {
@@ -632,6 +636,8 @@ FILLERS_POST = ["", "", "", " lol", " rn", " today", " idk", " please help", "..
 
 def noisy(t, rng):
     """Light augmentation so the model copes with real typing."""
+    if NO_NOISE:
+        return t
     if rng.random() < 0.35:
         t = t.lower()
     if rng.random() < 0.3:
@@ -740,7 +746,7 @@ def make(split_rng):
             combos = [(f, k) for f in frames for k in phrases]
             split_rng.shuffle(combos)
             cut = max(1, len(combos) // 5)
-            for bucket, pool, count in ((train, combos[cut:], int(per * (1.3 if name == "high_risk" else 0.6 if name in ("grief", "panic") else 1))),
+            for bucket, pool, count in ((train, [] if NO_FRAMES else combos[cut:], 0 if NO_FRAMES else int(per * (1.3 if name == "high_risk" else 0.6 if name in ("grief", "panic") else 1))),
                                         (test, combos[:cut], max(10, per // 10))):
                 for _ in range(count):
                     f, k = rng.choice(pool)
@@ -781,6 +787,8 @@ def make(split_rng):
             by_lang.setdefault(r["lang"], []).append(r["reply"])
     for bucket in (train, test):
         for r in bucket:
+            if bucket is train and NO_CTX:
+                continue
             if not r.get("prev") and rng.random() < 0.5:
                 pool = by_lang.get(r["lang"]) or by_lang["en"]
                 r["prev"] = (welcome[0] if r["lang"] in ("en", "hi") else welcome[1] if r["lang"] == "dev" else welcome[2]) \

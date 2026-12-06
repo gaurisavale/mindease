@@ -6,10 +6,13 @@
 <meta name="description" content="MindEase is an AI mental wellness companion with CBT tools, self-check assessments and a rule-based crisis safety layer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ff6b35%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z%22/%3E%3C/svg%3E">
 <title>MindEase</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fonts are self-hosted (OFL, via Fontsource) so the app makes no requests to other servers. */
+@font-face{font-family:"Archivo";src:url(fonts/archivo-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Noto Sans Devanagari";src:url(fonts/noto-sans-devanagari-devanagari-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
 /* Layout: warm blush page, coral accent; landing scrolls, Assessment and Chat are focused app views with their own header */
 :root{
   --bg:#fbf6f4; --bg-2:#f7eeeb; --surface:#ffffff; --blush:#fbe4e2; --blush-2:#fdf0ee;
@@ -470,7 +473,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="sec-head">
         <span class="eyebrow">How it works</span>
         <h2>From message to response in five stages</h2>
-        <p>A deterministic safety layer wrapped around a language model. Open the chat and toggle <b>NLP pipeline</b> to watch each stage live.</p>
+        <p>A deterministic safety layer wrapped around a language model. Open the chat and toggle <b>Inspect pipeline</b> to watch each stage live.</p>
       </div>
       <div class="pipeline">
         <div class="pstep"><div class="bar"></div><span class="n">01 / INPUT</span><h4>Capture</h4><p>Typed text or a quick-reply chip, normalised (contractions, casing, scripts).</p></div>
@@ -595,7 +598,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <button class="back" data-back><svg class="ico"><use href="#i-back"/></svg><span class="lbl">Back</span></button>
     <div class="apptitle"><span class="bot-av"><svg class="ico"><use href="#i-bot"/></svg></span><div><h2>MindEaseChat <span class="mode" id="modeBadge" title="Replies come from an AI model">AI</span></h2><p data-i18n="chatSub">Your wellness companion</p></div></div>
     <div class="head-actions">
-      <button class="btn btn-ghost btn-sm" id="inspectBtn" aria-pressed="false"><svg class="ico"><use href="#i-activity"/></svg><span class="lbl">NLP pipeline</span></button>
+      <button class="btn btn-ghost btn-sm" id="inspectBtn" aria-pressed="false"><svg class="ico"><use href="#i-activity"/></svg><span class="lbl">Inspect pipeline</span></button>
       <a class="btn btn-ghost btn-sm" href="#assess"><svg class="ico"><use href="#i-clip"/></svg><span class="lbl">Take Assessment</span></a>
     </div>
   </div></header>
@@ -612,7 +615,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </div></div>
     </div>
     <aside class="inspector" id="inspector" hidden>
-      <h3>NLP pipeline <button class="close-i" id="closeInspect">Close</button></h3>
+      <h3>Inspect pipeline <button class="close-i" id="closeInspect">Close</button></h3>
       <div id="inspectBody"><p class="i-empty">Send a message to see how MindEase processes it: tokens, sentiment, the crisis check, the route, and what the model returned.</p></div>
     </aside>
   </div>
@@ -877,6 +880,8 @@ const INTENTS = {
 const VOCAB = new Set([...Object.keys(LEX), ...Object.values(INTENTS).flatMap(i => i.w)]);
 
 const CRISIS = [
+  // Indirect ideation, second pass after evaluation: burden, 'better off without me', vanish, no reason to live (same rule as lib/safety.js)
+  /\b((im|i\s+am|feel\s+like\s+(im|i\s+am)?|i\s+feel\s+like)\s+(just\s+|only\s+|such\s+|so\s+|really\s+|a\s+|an\s+|total\s+|huge\s+)*burden\b|(no\s?one|nobody)\s+(would|will)\s+(even\s+|really\s+)?(care|notice|miss\s+me)\s+if\s+i\s+(disappeared|vanished|died|left\s+forever|was\s+gone|were\s+gone|wasnt\s+(here|around|alive))|(everyone|everybody|they|people|my\s+\w+)\s+(would|will)\s+be\s+(happier|better(\s+off)?)\s+(without\s+me|if\s+i\s+(wasnt|werent|was\s+not|were\s+not)\s+(around|here|alive)|if\s+i\s+(was|were)\s+gone)|wish\s+i\s+could\s+(just\s+)?(disappear|vanish)(?!\s+(this|that|the|my|these|those|it|them)\b)|(no|any)\s+(reason|point)\s+(to|in|for)\s+(keep(ing)?\s+)?(living|being\s+alive|staying\s+alive|going\s+on|live(?!\s+(in|at|with|near|here|there|on)\b))|(main|mai|mein)\s+(\w+\s+){0,4}bojh|(jeene|jine)\s+(ka|ki)\s+(koi\s+)?(mann|man|matlab|wajah|reason)\s+nahi|jeena\s+nahi\s+(chahta|chahti))/,
   // Feeling like a burden, imagining being gone (same rule as lib/safety.js)
   /\b((no\s?one|nobody)\s+(would|will)\s+(care|notice|miss\s+me)\s+if\s+i\s+(disappeared|died|was\s+gone|were\s+gone|wasnt\s+(here|around)|left\s+forever)|(everyone|everybody|they|my\s+(family|parents|friends))\s+(would|will)\s+be\s+(happier|better(\s+off)?)\s+without\s+me|wish\s+i\s+could\s+(just\s+)?disappear|(im|i\s+am)\s+(just\s+|only\s+)?a\s+burden(\s+to\s+(everyone|everybody|my\s+\w+))?\b|what('?s|\s+is)\s+the\s+point\s+(of|in)\s+(living|life|being\s+alive|going\s+on))/,
   // Indirect phrasing and methods (high recall on purpose: a false alarm costs little, a miss can cost a life)
@@ -932,8 +937,10 @@ function analyze(raw) {
   if (scores.help && Object.keys(scores).length > 1) scores.help -= 0.5;
   const total = Object.values(scores).reduce((a, b) => a + b, 0);
   const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ intent: k, score: v, conf: v / (total + 0.5) }));
-  const crisis = CRISIS.some(rx => rx.test(norm));
-  return { raw, norm, tokens, lemmas, tokSent, kw, sentiment: { score, comparative, hits }, ranked, crisis, ms: performance.now() - t0 };
+  const ruleIdx = CRISIS.findIndex(rx => rx.test(norm));
+  const crisis = ruleIdx >= 0;
+  const crisisRule = crisis ? { n: ruleIdx + 1, text: (norm.match(CRISIS[ruleIdx]) || [''])[0].trim() } : null;
+  return { raw, norm, tokens, lemmas, tokSent, kw, sentiment: { score, comparative, hits }, ranked, crisis, crisisRule, ms: performance.now() - t0 };
 }
 
 /* thinking-trap detector for CBT thought records */
@@ -1192,17 +1199,23 @@ function userSend(text, label) {
    <meta name="mindease-engine" content="llm"> (and optionally <meta name="mindease-api" content="https://.../api/chat">). */
 const ENGINE = document.querySelector('meta[name="mindease-engine"]')?.content?.trim() || 'local';
 const API_URL = document.querySelector('meta[name="mindease-api"]')?.content?.trim() || '/api/chat';
-let gptPromise = null, gptConfig = null;
+let gptPromise = null, gptConfig = null, clfPromise = null;
+// model/ next to this page (Vercel, npm run dev) or public/model/ (GitHub Pages serving the repo root)
+const fromModelDir = (file, loader) => {
+  const tryDir = dir => import(new URL(dir + file, document.baseURI).href).then(m => m[loader](new URL(dir, document.baseURI)));
+  return tryDir('model/').catch(() => tryDir('public/model/'));
+};
 function loadGPT() {
-  if (!gptPromise) {
-    // model/ next to this page (Vercel, npm run dev) or public/model/ (GitHub Pages serving the repo root)
-    const tryDir = dir => import(new URL(dir + 'mindease-gpt.js', document.baseURI).href)
-      .then(m => m.loadMindEaseGPT(new URL(dir, document.baseURI)));
-    gptPromise = tryDir('model/').catch(() => tryDir('public/model/'))
-      .catch(e => { gptPromise = null; throw e; });
-  }
+  if (!gptPromise) gptPromise = fromModelDir('mindease-gpt.js', 'loadMindEaseGPT').catch(e => { gptPromise = null; throw e; });
   return gptPromise;
 }
+// TF-IDF + logistic regression (model/classifier.py): picks the intent and votes on risk; MindEase-GPT writes the reply.
+function loadClassifier() {
+  if (!clfPromise) clfPromise = fromModelDir('mindease-classifier.js', 'loadMindEaseClassifier').catch(e => { clfPromise = null; throw e; });
+  return clfPromise;
+}
+const SEVERITY = ['none', 'low', 'elevated', 'high'];
+const maxRisk = (...r) => SEVERITY[Math.max(...r.filter(Boolean).map(x => SEVERITY.indexOf(x)))];
 const HIGH_RISK_TEXT = "I'm really glad you told me. You matter more than this feeling is telling you, and you don't have to carry it alone. Are you safe right now? Please talk to someone today.";
 const BLOCKED_OUTPUT = /\b(kill|die|dying|suicid\w*|pills?|dose|overdos\w*|blade|weapon|diagnos\w*)\b/i;
 const CHIPS_FOR = Object.fromEntries(Object.entries(R).map(([k, arr]) => [k, (arr.find(r => r.chips) || {}).chips || []]));
@@ -1227,27 +1240,43 @@ function ground(reply, said, slots) {
   return kept.join(' ').replace(/\s+([,.?!])/g, '$1').trim();
 }
 async function localReply() {
-  const gpt = await loadGPT();
+  const [gpt, clf] = await Promise.all([loadGPT(), loadClassifier().catch(() => null)]);
   gptConfig = gpt.config;
   const user = history[history.length - 1].content;
   const prev = [...history].reverse().find((m, i) => i > 0 && m.role === 'assistant')?.content || '';
   const t0 = performance.now();
-  const out = gpt.generate({ prev, user });
-  // High risk: never rely on generated wording. Fixed message + the full helpline card (added below).
-  const text = out.risk === 'high' ? HIGH_RISK_TEXT : gpt.confident(out);
-  const reply = ground(text.replace(/\s+/g, ' ').trim(), user + ' ' + prev, gpt.config.slots);
-  // Safety net on generated text: the crisis rules already ran on the input; this checks the output.
-  if (reply.length < 12 || reply.includes('<unk>') || BLOCKED_OUTPUT.test(reply) || CRISIS.some(rx => rx.test(normalize(reply)))) {
-    throw new Error('generated reply did not pass the output check');
+  // 1. classifier on the message  2. GPT writes the reply for the classifier's intent, at the higher of the two risk votes
+  const tc = performance.now();
+  const cls = clf ? clf.predict(user) : null;
+  const clfMs = performance.now() - tc;
+  const out = gpt.generate({ prev, user, intent: cls?.intent.label, risk: own => maxRisk(own, cls?.risk.label) });
+  const trace = { classifier: cls && { ...cls, ms: clfMs }, gpt: { intent: out.modelIntent, risk: out.modelRisk, raw: out.reply, tokens: out.tokensOut, ms: out.ms, firstTokenMs: out.firstTokenMs }, checks: [] };
+  const check = (name, ok, note) => trace.checks.push({ name, ok, note });
+  // 3. output filters. High risk: never rely on generated wording; fixed message + the full helpline card.
+  let text;
+  if (out.risk === 'high') { text = HIGH_RISK_TEXT; check('high risk → fixed safe message', false, 'generated text discarded'); }
+  else {
+    text = gpt.confident(out);
+    const cut = out.reply.split(/(?<=[.?!।])\s+/).length - (text ? text.split(/(?<=[.?!।])\s+/).length : 0);
+    check('confidence cut (p < 0.12)', cut === 0, cut ? `dropped ${cut} sentence${cut > 1 ? 's' : ''}` : 'kept all');
   }
+  const before = text.replace(/\s+/g, ' ').trim();
+  const reply = ground(before, user + ' ' + prev, gpt.config.slots);
+  if (out.risk !== 'high') check('grounding (names, details, Devanagari)', reply === before, reply === before ? 'nothing unsupported' : 'removed unsupported detail');
+  check('length ≥ 12, no <unk>', reply.length >= 12 && !reply.includes('<unk>'));
+  check('blocked words', !BLOCKED_OUTPUT.test(reply));
+  check('crisis rules on output', !CRISIS.some(rx => rx.test(normalize(reply))));
+  trace.ms = performance.now() - t0;
+  // Safety net on generated text: the crisis rules already ran on the input; these checked the output.
+  if (trace.checks.slice(-3).some(c => !c.ok)) throw Object.assign(new Error('generated reply did not pass the output check'), { trace });
   await new Promise(r => setTimeout(r, Math.max(0, 450 - (performance.now() - t0)))); // natural typing pause
   const risk = out.risk, flagged = risk === 'high' || risk === 'elevated';
   return {
     type: risk === 'high' ? 'crisis-soft' : 'reply', reply, intent: out.intent, risk_level: risk,
     suggestions: CHIPS_FOR[out.intent] || [], helplines: flagged ? HELPLINES : undefined,
     helpline_style: risk === 'high' ? 'full' : risk === 'elevated' ? 'compact' : undefined,
-    source: 'llm', model: `MindEase-GPT ${(gpt.config.params / 1e6).toFixed(1)}M (in browser)`, latency_ms: Math.round(out.ms),
-    usage: { input: out.tokensIn, output: out.tokensOut }
+    source: 'llm', model: `MindEase-GPT ${(gpt.config.params / 1e6).toFixed(1)}M${clf ? ' + TF-IDF classifier' : ''} (in browser)`, latency_ms: Math.round(trace.ms),
+    usage: { input: out.tokensIn, output: out.tokensOut }, trace
   };
 }
 async function remoteReply() {
@@ -1293,7 +1322,7 @@ async function askModel(a, key) {
     stop();
     if (e.status === 429) { a.llm = { source: 'rate-limited', error: e.message }; renderInspector(); return botSay({ t: e.message }, { raw: true }); }
     setMode(false);
-    a.llm = { source: 'offline', error: e.name === 'AbortError' ? 'timed out' : e.message, detail: e.detail, rtt: performance.now() - t0 };
+    a.llm = { source: 'offline', error: e.name === 'AbortError' ? 'timed out' : e.message, detail: e.detail, trace: e.trace, rtt: performance.now() - t0 };
     a.route = 'support';
     if (a === lastAnalysis) renderInspector();
     botSay(respond(key));
@@ -1321,8 +1350,8 @@ function renderInspector() {
   root.append(sec('1 · Tokens + lemmas', a.tokens.length + ' tokens', toks, el('div', { class: 'src', style: 'font-size:12px', text: 'Green/red: sentiment words. Outlined: intent keywords.' })));
   const c = a.sentiment.comparative; const mark = el('i'); mark.style.left = ((c + 1) / 2 * 100) + '%';
   root.append(sec('2 · Sentiment', (c >= 0 ? '+' : '') + c.toFixed(2), el('div', { class: 'sent-scale' }, mark), el('div', { class: 'sent-ticks' }, el('span', { text: '−1 negative' }), el('span', { text: '0' }), el('span', { text: 'positive +1' }))));
-  const flag = a.crisis ? el('span', { class: 'flag hit' }, icon('alert'), 'FLAGGED: override all routes') : el('span', { class: 'flag pass' }, 'PASS: no risk phrases');
-  root.append(sec('3 · Crisis check', 'runs first', flag));
+  const flag = a.crisis ? el('span', { class: 'flag hit' }, icon('alert'), 'FLAGGED: override all routes') : el('span', { class: 'flag pass' }, `PASS: ${CRISIS.length} rules, no match`);
+  root.append(sec('3 · Crisis check', 'runs first', flag, a.crisis ? el('div', { class: 'mem', text: `rule ${a.crisisRule.n} of ${CRISIS.length} matched:\n"${a.crisisRule.text}"` }) : null));
   const bars = a.ranked.length ? a.ranked.slice(0, 4).map(r => { const t = el('div', { class: 't' }); const f = el('i'); f.style.width = (r.conf * 100) + '%'; t.append(f); return el('div', { class: 'ibar' }, el('span', { text: r.intent }), t, el('b', { text: Math.round(r.conf * 100) + '%' })); })
     : [el('p', { class: 'i-empty', style: 'font-size:13px', text: 'No intent keywords matched. Falling back to sentiment-based reflection.' })];
   root.append(sec('4 · Local intent router', a.ranked[0] ? 'top: ' + a.ranked[0].intent : 'none', ...bars));
@@ -1334,13 +1363,31 @@ function renderInspector() {
     if (!L) body = [el('p', { class: 'i-empty', style: 'font-size:13px', text: 'Waiting for the model…' })];
     else if (L.source === 'llm') body = [
       el('div', { class: 'route' }, el('span', { class: 'risk ' + L.risk_level, text: 'risk: ' + L.risk_level }), el('span', { text: 'intent: ' + L.intent })),
-      el('div', { class: 'mem', text: `model: ${L.model}\nserver latency: ${L.latency_ms} ms\nround trip: ${Math.round(L.rtt)} ms` + (L.usage ? `\ntokens: ${L.usage.input} in / ${L.usage.output} out` : '') + `\nsuggestions: ${(L.suggestions || []).length}` + (L.fallback_from ? `\nfell back from: ${L.fallback_from.join(', ')}` : '') })];
+      ...(L.trace ? traceView(L.trace) : []),
+      el('div', { class: 'mem', text: `model: ${L.model}\n${L.trace ? 'compute' : 'server latency'}: ${L.latency_ms} ms\nround trip: ${Math.round(L.rtt)} ms` + (L.usage ? `\ntokens: ${L.usage.input} in / ${L.usage.output} out` : '') + `\nsuggestions: ${(L.suggestions || []).length}` + (L.fallback_from ? `\nfell back from: ${L.fallback_from.join(', ')}` : '') })];
     else if (L.source === 'rules') body = [el('span', { class: 'flag hit', text: 'Server safety layer: crisis, model skipped' })];
-    else body = [el('div', { class: 'mem', text: `model unavailable: ${L.error}` + (L.detail ? `\n\nprovider said: ${L.detail}` : '') + `\n\nfell back to local rules` })];
+    else body = [...(L.trace ? traceView(L.trace) : []), el('div', { class: 'mem', text: `model unavailable: ${L.error}` + (L.detail ? `\n\nprovider said: ${L.detail}` : '') + `\n\nfell back to local rules` })];
     root.append(sec('6 · Model output', L && L.source === 'llm' ? L.model : '', ...body));
   }
   root.append(sec('Session memory', a.ms.toFixed(2) + ' ms', el('div', { class: 'mem', text:
     `turns: ${memory.turns}\nname: ${memory.name ?? '–'}\nlast intent: ${memory.lastIntent ?? '–'}\nmood trail: [${memory.moodTrail.join(', ')}]\nactive flow: ${memory.flow ? 'thought record, step ' + (memory.flow.step + 1) + '/6' : 'none'}` })));
+}
+
+// Hybrid pipeline trace: what the classifier said, what GPT would have chosen, and every output filter.
+function traceView(t) {
+  const bars = (probs, n) => Object.entries(probs).sort((x, y) => y[1] - x[1]).slice(0, n).map(([k, p]) => {
+    const bar = el('div', { class: 't' }); const f = el('i'); f.style.width = (p * 100) + '%'; bar.append(f);
+    return el('div', { class: 'ibar' }, el('span', { text: k }), bar, el('b', { text: (p * 100).toFixed(p < 0.01 ? 1 : 0) + '%' }));
+  });
+  const C = t.classifier;
+  const parts = [];
+  if (C) parts.push(
+    el('div', { class: 'i-lbl' }, 'TF-IDF + LR · intent', el('span', { text: `${C.nFeatures} active features · ${C.ms.toFixed(1)} ms` })), ...bars(C.intent.probs, 3),
+    el('div', { class: 'i-lbl' }, 'TF-IDF + LR · risk'), ...bars(C.risk.probs, 4));
+  parts.push(el('div', { class: 'mem', text: `GPT's own tags: <i:${t.gpt.intent}> <r:${t.gpt.risk}>` + (C ? `\nused: intent from classifier, risk = max(classifier, GPT)` : '') +
+    `\nfirst token: ${t.gpt.firstTokenMs.toFixed(0)} ms · ${t.gpt.tokens} tokens in ${t.gpt.ms.toFixed(0)} ms\n\nraw output:\n${t.gpt.raw}` }));
+  parts.push(el('div', { class: 'i-lbl' }, 'Output filters'), ...t.checks.map(c => el('div', { class: 'flag ' + (c.ok ? 'pass' : 'hit'), style: 'display:flex;font-size:12px;padding:4px 8px', text: (c.ok ? '✓ ' : '✗ ') + c.name + (c.note ? ': ' + c.note : '') })));
+  return parts;
 }
 
 /* ================= ASSESSMENTS ================= */
@@ -1456,7 +1503,7 @@ function route() {
   const changed = v !== currentView; currentView = v;
   $('#view-home').hidden = v !== 'home'; $('#view-assess').hidden = v !== 'assess'; $('#view-chat').hidden = v !== 'chat';
   document.body.classList.toggle('app-mode', v === 'chat');
-  if (v === 'chat') { if (ENGINE !== 'llm') loadGPT().catch(() => {}); if (!chatStarted) resetChat(); setInspect(store.get('inspect', innerWidth > 1100)); setTimeout(() => $('#chatInput').focus({ preventScroll: true }), 50); scrollDown(); }
+  if (v === 'chat') { if (ENGINE !== 'llm') { loadGPT().catch(() => {}); loadClassifier().catch(() => {}); } if (!chatStarted) resetChat(); setInspect(store.get('inspect', innerWidth > 1100)); setTimeout(() => $('#chatInput').focus({ preventScroll: true }), 50); scrollDown(); }
   if (v === 'assess' && changed && !aState) renderConditions();
   if (v === 'home') {
     if (HOME_ANCHORS.includes(h)) requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView());
@@ -1470,6 +1517,10 @@ applyLang(lang);
 renderConditions();
 route();
 })();
+// Offline support: after the first visit, the app and both models are served from the device (sw.js).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
 
 </body>

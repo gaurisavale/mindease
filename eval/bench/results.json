@@ -1,0 +1,395 @@
+{
+ "host_cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "host_cores": 2,
+ "url": "http://localhost:5173/bench.html?auto",
+ "runs": {
+  "desktop (no throttling)": {
+   "when": "2026-12-05T18:49:30.351Z",
+   "device": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+    "platform": "Linux",
+    "mobile": false,
+    "cores": 2,
+    "memory_gb": 8,
+    "connection": "4g",
+    "screen": "1280x800@1"
+   },
+   "crossOriginIsolated": false,
+   "cold": {
+    "gpt": null,
+    "clf": null,
+    "download_ms": 95.29999999981374,
+    "init_ms": 23.200000000186265,
+    "files": [
+     {
+      "file": "config.json",
+      "bytes": 16834,
+      "ms": 11.199999999953434,
+      "transfer": 3382,
+      "fromCache": false
+     },
+     {
+      "file": "tokenizer.json",
+      "bytes": 30808,
+      "ms": 10.199999999953434,
+      "transfer": 9527,
+      "fromCache": false
+     },
+     {
+      "file": "weights.bin",
+      "bytes": 1542240,
+      "ms": 71.80000000004657,
+      "transfer": 1449898,
+      "fromCache": false
+     },
+     {
+      "file": "classifier.json",
+      "bytes": 879853,
+      "ms": 90.39999999990687,
+      "transfer": 279528,
+      "fromCache": false
+     }
+    ],
+    "heap_before_mb": 9.5367431640625,
+    "heap_after_load_mb": 9.5367431640625,
+    "bytes": 2469735,
+    "transferred": 1742335,
+    "first_reply": {
+     "classifier_ms": 1.3000000000465661,
+     "first_token_ms": 79.60000000009313,
+     "total_ms": 162.5,
+     "tokens": 44,
+     "tok_per_s": 519.9516324065805
+    },
+    "time_to_first_token_ms": 198.10000000009313
+   },
+   "warm": {
+    "gpt": null,
+    "clf": null,
+    "download_ms": 29,
+    "init_ms": 13.599999999860302,
+    "files": [
+     {
+      "file": "config.json",
+      "bytes": 16834,
+      "ms": 8.799999999813735,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "tokenizer.json",
+      "bytes": 30808,
+      "ms": 8.900000000139698,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "classifier.json",
+      "bytes": 879853,
+      "ms": 23.399999999906868,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "weights.bin",
+      "bytes": 1542240,
+      "ms": 28.700000000186265,
+      "transfer": 0,
+      "fromCache": true
+     }
+    ],
+    "heap_before_mb": 9.5367431640625,
+    "heap_after_load_mb": 9.5367431640625,
+    "bytes": 2469735,
+    "transferred": 0,
+    "first_reply": {
+     "classifier_ms": 0.6000000000931323,
+     "first_token_ms": 48.10000000009313,
+     "total_ms": 117.39999999990687,
+     "tokens": 36,
+     "tok_per_s": 505.05050505186256
+    },
+    "time_to_first_token_ms": 90.69999999995343
+   },
+   "steady": {
+    "n": 24,
+    "first_token_ms_p50": 29.600000000093132,
+    "first_token_ms_p95": 48.5,
+    "total_ms_p50": 126.80000000004657,
+    "total_ms_p95": 142.60000000009313,
+    "tok_per_s_p50": 523.8095238095239,
+    "classifier_ms_p50": 0.30000000004656613,
+    "tokens_p50": 46
+   },
+   "network_rtt_ms": {
+    "p50": 3.0999999998603016,
+    "min": 2.300000000046566
+   },
+   "heap_mb": {
+    "before": 9.5367431640625,
+    "after_load": 9.5367431640625,
+    "after_runs": 9.5367431640625
+   },
+   "network": []
+  },
+  "mid-range Android, emulated (4x CPU, Slow 4G)": {
+   "when": "2026-12-05T18:49:54.510Z",
+   "device": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+    "platform": "Linux",
+    "mobile": false,
+    "cores": 2,
+    "memory_gb": 8,
+    "connection": "4g",
+    "screen": "412x915@2.5999999046325684"
+   },
+   "crossOriginIsolated": false,
+   "cold": {
+    "gpt": null,
+    "clf": null,
+    "download_ms": 8913.399999999907,
+    "init_ms": 88.4000000001397,
+    "files": [
+     {
+      "file": "config.json",
+      "bytes": 16834,
+      "ms": 216.30000000004657,
+      "transfer": 3382,
+      "fromCache": false
+     },
+     {
+      "file": "tokenizer.json",
+      "bytes": 30808,
+      "ms": 313.30000000004657,
+      "transfer": 9527,
+      "fromCache": false
+     },
+     {
+      "file": "classifier.json",
+      "bytes": 879853,
+      "ms": 3048.7000000001863,
+      "transfer": 279528,
+      "fromCache": false
+     },
+     {
+      "file": "weights.bin",
+      "bytes": 1542240,
+      "ms": 8908.5,
+      "transfer": 1449898,
+      "fromCache": false
+     }
+    ],
+    "heap_before_mb": 9.5367431640625,
+    "heap_after_load_mb": 9.5367431640625,
+    "bytes": 2469735,
+    "transferred": 1742335,
+    "first_reply": {
+     "classifier_ms": 6.800000000046566,
+     "first_token_ms": 335.30000000004657,
+     "total_ms": 711,
+     "tokens": 44,
+     "tok_per_s": 114.72785485598018
+    },
+    "time_to_first_token_ms": 9337.100000000093
+   },
+   "warm": {
+    "gpt": null,
+    "clf": null,
+    "download_ms": 79.69999999995343,
+    "init_ms": 66.19999999995343,
+    "files": [
+     {
+      "file": "config.json",
+      "bytes": 16834,
+      "ms": 5,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "tokenizer.json",
+      "bytes": 30808,
+      "ms": 31,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "classifier.json",
+      "bytes": 879853,
+      "ms": 77.30000000004657,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "weights.bin",
+      "bytes": 1542240,
+      "ms": 77.39999999990687,
+      "transfer": 0,
+      "fromCache": true
+     }
+    ],
+    "heap_before_mb": 9.5367431640625,
+    "heap_after_load_mb": 9.5367431640625,
+    "bytes": 2469735,
+    "transferred": 0,
+    "first_reply": {
+     "classifier_ms": 2.6000000000931323,
+     "first_token_ms": 218.20000000018626,
+     "total_ms": 534.8000000000466,
+     "tokens": 36,
+     "tok_per_s": 110.5495893872882
+    },
+    "time_to_first_token_ms": 364.10000000009313
+   },
+   "steady": {
+    "n": 24,
+    "first_token_ms_p50": 128.69999999995343,
+    "first_token_ms_p95": 209,
+    "total_ms_p50": 548.2999999998137,
+    "total_ms_p95": 618.8999999999069,
+    "tok_per_s_p50": 118.5691318328307,
+    "classifier_ms_p50": 1.3999999999068677,
+    "tokens_p50": 46
+   },
+   "network_rtt_ms": {
+    "p50": 158.39999999990687,
+    "min": 155.9000000001397
+   },
+   "heap_mb": {
+    "before": 9.5367431640625,
+    "after_load": 9.5367431640625,
+    "after_runs": 9.5367431640625
+   },
+   "network": []
+  },
+  "low-end Android, emulated (6x CPU, Slow 4G)": {
+   "when": "2026-12-05T18:50:27.247Z",
+   "device": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+    "platform": "Linux",
+    "mobile": false,
+    "cores": 2,
+    "memory_gb": 8,
+    "connection": "4g",
+    "screen": "412x915@2.5999999046325684"
+   },
+   "crossOriginIsolated": false,
+   "cold": {
+    "gpt": null,
+    "clf": null,
+    "download_ms": 8925.600000000093,
+    "init_ms": 144.69999999995343,
+    "files": [
+     {
+      "file": "config.json",
+      "bytes": 16834,
+      "ms": 205.30000000004657,
+      "transfer": 3382,
+      "fromCache": false
+     },
+     {
+      "file": "tokenizer.json",
+      "bytes": 30808,
+      "ms": 315.10000000009313,
+      "transfer": 9527,
+      "fromCache": false
+     },
+     {
+      "file": "classifier.json",
+      "bytes": 879853,
+      "ms": 3073.1999999999534,
+      "transfer": 279528,
+      "fromCache": false
+     },
+     {
+      "file": "weights.bin",
+      "bytes": 1542240,
+      "ms": 8918.199999999953,
+      "transfer": 1449898,
+      "fromCache": false
+     }
+    ],
+    "heap_before_mb": 9.5367431640625,
+    "heap_after_load_mb": 9.5367431640625,
+    "bytes": 2469735,
+    "transferred": 1742335,
+    "first_reply": {
+     "classifier_ms": 8.399999999906868,
+     "first_token_ms": 472.69999999995343,
+     "total_ms": 1003.0999999998603,
+     "tokens": 44,
+     "tok_per_s": 81.10147114297203
+    },
+    "time_to_first_token_ms": 9543
+   },
+   "warm": {
+    "gpt": null,
+    "clf": null,
+    "download_ms": 127.5,
+    "init_ms": 100.30000000004657,
+    "files": [
+     {
+      "file": "config.json",
+      "bytes": 16834,
+      "ms": 6.600000000093132,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "tokenizer.json",
+      "bytes": 30808,
+      "ms": 120.0999999998603,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "classifier.json",
+      "bytes": 879853,
+      "ms": 119.79999999981374,
+      "transfer": 0,
+      "fromCache": true
+     },
+     {
+      "file": "weights.bin",
+      "bytes": 1542240,
+      "ms": 123.69999999995343,
+      "transfer": 0,
+      "fromCache": true
+     }
+    ],
+    "heap_before_mb": 9.5367431640625,
+    "heap_after_load_mb": 9.5367431640625,
+    "bytes": 2469735,
+    "transferred": 0,
+    "first_reply": {
+     "classifier_ms": 8.699999999953434,
+     "first_token_ms": 324.89999999990687,
+     "total_ms": 760.8000000000466,
+     "tokens": 36,
+     "tok_per_s": 80.29364533147232
+    },
+    "time_to_first_token_ms": 552.6999999999534
+   },
+   "steady": {
+    "n": 24,
+    "first_token_ms_p50": 216.9000000001397,
+    "first_token_ms_p95": 341.0999999998603,
+    "total_ms_p50": 912.1999999999534,
+    "total_ms_p95": 1054.8000000000466,
+    "tok_per_s_p50": 70.91172214182345,
+    "classifier_ms_p50": 1.8000000000465661,
+    "tokens_p50": 46
+   },
+   "network_rtt_ms": {
+    "p50": 161.4000000001397,
+    "min": 156.5
+   },
+   "heap_mb": {
+    "before": 9.5367431640625,
+    "after_load": 9.5367431640625,
+    "after_runs": 9.5367431640625
+   },
+   "network": []
+  }
+ },
+ "browser": "Chromium 158.0.8127.36 (headless)"
+}

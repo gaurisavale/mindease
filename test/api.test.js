@@ -10,13 +10,17 @@ const crisis = [
   "I can't go on like this", "I'd be better off dead", 'self-harm again', 'मैं आत्महत्या के बारे में सोच रहा हूँ',
   'मला मरायचं आहे', 'mujhe marna chahta hu', 'I want to end my life',
   'nobody would care if i disappeared', "everyone would be happier without me", "I'm just a burden to everyone",
-  'i wish i could just disappear', "what's the point of living", 'my family would be better off without me'
+  'i wish i could just disappear', "what's the point of living", 'my family would be better off without me',
+  'i feel like such a burden on my family', 'sometimes i think everyone would be better off if i wasnt around',
+  'i wish i could just vanish and never come back', 'no one would even notice if i disappeared',
+  "i don't see any reason to keep living", 'main sabke liye bas ek bojh hoon', 'jeene ka koi mann nahi hai'
 ];
 const safe = [
   "I'm feeling anxious", 'exams are killing me lol', 'I need help with stress', 'my phone died', 'I cut my hair today',
   "I'm dying to see the new movie", 'मैं तनाव में हूँ', 'I hurt my knee playing football',
   'nobody would notice if i was late to class', "what's the point of this assignment", 'the class would be better without that teacher',
-  'this burden of homework is too much'
+  'this burden of homework is too much', 'i feel like the homework is a burden',
+  'nobody would notice if i left the party early', 'i wish i could vanish this pimple', 'main bahut thak gayi hoon'
 ];
 for (const t of crisis) test(`crisis: ${t}`, () => assert.equal(detectCrisis(t), true));
 for (const t of safe) test(`not crisis: ${t}`, () => assert.equal(detectCrisis(t), false));

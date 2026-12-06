@@ -67,3 +67,13 @@ test('runs fast enough for a chat', () => {
   const out = gpt.generate({ user: 'I keep overthinking everything', temperature: 0 });
   assert.ok(out.ms < 2000, `took ${out.ms} ms`);
 });
+
+test('classifier-guided generation: forced tags are used, the model\'s own choice is reported', () => {
+  const out = gpt.generate({ user: 'i have my exam tomorrow and im panicking', intent: 'sleep', risk: 'low', temperature: 0 });
+  assert.equal(out.intent, 'sleep');
+  assert.equal(out.risk, 'low');
+  assert.ok(gpt.config.intents.includes(out.modelIntent));
+  assert.ok(out.firstTokenMs >= out.prefillMs && out.ms >= out.firstTokenMs);
+  const free = gpt.generate({ user: 'i have my exam tomorrow and im panicking', temperature: 0 });
+  assert.equal(free.intent, free.modelIntent);
+});
