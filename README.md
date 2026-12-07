@@ -1,5 +1,7 @@
 # MindEase
 
+🔗 **Live app: [mindease-xqbz.vercel.app](https://mindease-xqbz.vercel.app)**
+
 An AI mental wellness companion for teens and young adults. Replies come from **MindEase-GPT**, a small transformer language model trained from scratch for this project, which runs entirely in the browser: no server, no API key, and messages never leave the device. A deterministic safety layer runs before the model, every time.
 
 **[Live demo →](https://mindease-xqbz.vercel.app/#chat)** · [On-device benchmark](https://mindease-xqbz.vercel.app/bench.html)
@@ -167,4 +169,4 @@ MindEase is a supportive tool, not a medical device. It does not diagnose, and i
 
 ## Credits
 
-Based on the B.Tech CSE capstone *MindEase: A Mental Health Chatbot* by Gauri Savale, Purva Thakare and Tanumay Chatterjee, guided by Dr. Sandeep Kumar, Symbiosis Institute of Technology, Nagpur (AY 2025–26). Full-stack AI rebuild by [Nileet Savale](https://nileetsavale.com).
+Based on the B.Tech CSE capstone *MindEase: A Mental Health Chatbot* by Gauri Savale, Purva Thakare and Tanumay Chatterjee, guided by Dr. Sandeep Kumar, Symbiosis Institute of Technology, Nagpur (AY 2025–26).
