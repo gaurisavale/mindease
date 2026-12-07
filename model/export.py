@@ -24,7 +24,7 @@ import re
 from build_dataset import SIT
 from build_dataset import S as SLOTS
 from tokenizer import BPE, INTENTS, RISKS
-from train import ART, GPT, encode_row, evaluate, load
+from train import ART, DATA, GPT, encode_row, evaluate, load
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "public", "model")
@@ -55,7 +55,7 @@ def quantize_(model):
 
 
 @torch.no_grad()
-def greedy(model, tok, prompt, max_new=80):
+def greedy(model, tok, prompt, max_new=150):
     sp = tok.id
     seq, n = encode_row(tok, {**prompt, "intent": "greeting", "risk": "none", "reply": ""}, model.block)
     ids = seq[:n]  # up to and including <bot>
@@ -84,6 +84,27 @@ def greedy(model, tok, prompt, max_new=80):
         if nxt == sp["<end>"]:
             break
     return out
+
+
+
+# ---- vetted sentences: (value, slot) pairs, longest first; the app applies them in exactly this order
+NORM = sorted(([v, k] for k, vs in SLOTS.items() for v in vs), key=lambda x: (-len(x[0]), x[0], x[1]))
+
+
+def norm_sentence(t):
+    for v, k in NORM:
+        t = re.sub(r"(?<![A-Za-z0-9])" + re.escape(v) + r"(?![A-Za-z0-9])", "{" + k + "}", t)
+    return t.strip()
+
+
+def vetted_sentences():
+    out = set()
+    with open(os.path.join(DATA, "train.jsonl"), encoding="utf-8") as fh:
+        for line in fh:
+            for x in re.split(r"(?<=[.?!।])\s+", json.loads(line)["reply"]):
+                if x.strip():
+                    out.add(norm_sentence(x))
+    return sorted(out)
 
 
 def main():
@@ -133,7 +154,11 @@ def main():
               "slots": {k: SLOTS[k] for k in ("name", "subject", "exam", "when", "person", "place")},
               # Devanagari sentences MindEase wrote in training; the app only shows Devanagari sentences from this list
               "devanagari_sentences": sorted({x.strip() for spec in SIT.values() for key in ("dev_r", "mr_r")
-                                              for r in spec.get(key, []) for x in re.split(r"(?<=[.?!।])\s+", r) if x.strip()})}
+                                              for r in spec.get(key, []) for x in re.split(r"(?<=[.?!।])\s+", r) if x.strip()}),
+              # every sentence written for the training replies, with specifics (names, subjects, exams...) replaced by
+              # {slot}; the app shows a generated sentence only if its normalised form is in this list
+              "norm_values": NORM,
+              "vetted_sentences": vetted_sentences()}
     with open(os.path.join(OUT, "config.json"), "w") as fh:
         json.dump(config, fh, indent=1)
     shutil.copy(os.path.join(ART, "tokenizer.json"), os.path.join(OUT, "tokenizer.json"))

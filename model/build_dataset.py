@@ -497,6 +497,109 @@ sit("offtopic", "help", "none",
     hi_r=["Yeh mere scope ke bahar hai, main bas tumhari wellbeing ke liye hoon. Waise, aaj kaisa feel ho raha hai?"])
 
 # Follow-ups: previous bot turn offered something, user answers.
+
+# ------------------------------------------------------------------
+# Richer replies (v2). Each situation also gets "why" sentences: a short, plain explanation of what
+# is going on or why it is normal, so a reply reads reflect -> why -> one technique -> one question
+# instead of two short lines. Written to stay non-diagnostic.
+# ------------------------------------------------------------------
+WHY = {
+    "anxiety": (["Anxiety is your body's alarm system firing when there's no real fire, so it feels urgent even when nothing is happening right now.",
+                 "Worry tends to grow when it's left vague, and shrinks a little once you look at it directly.",
+                 "Your breathing and your thoughts are linked, so calming one usually helps the other."],
+                ["Anxiety body ka alarm hai jo bina aag ke baj raha hai, isliye sab urgent lagta hai.",
+                 "Saans aur dimaag jude hue hain, ek ko shaant karo toh doosra bhi thoda shaant hota hai."]),
+    "panic": (["A panic attack is a surge of adrenaline; it usually peaks within ten minutes and then settles on its own.",
+               "The racing heart and dizziness come from fast breathing, not from anything dangerous happening to you."],
+              ["Panic attack adrenaline ki wave hai, dus minute mein peak karke apne aap utar jaati hai."]),
+    "overthinking": (["Overthinking feels like problem-solving, but it usually replays the same question without new information.",
+                      "Your mind keeps looping because it hasn't been told the thought is safely stored somewhere."],
+                     ["Overthinking problem solve karne jaisa lagta hai, par asal mein wahi sawaal baar baar ghoomta hai."]),
+    "social_anxiety": (["Nervousness before speaking is your body getting ready to perform, the same energy that helps once you start.",
+                        "People notice our nerves far less than we think; this is so common it has a name, the spotlight effect."],
+                       ["Bolne se pehle ki ghabrahat body ka tayyar hona hai, shuru karte hi yeh madad karti hai."]),
+    "stress": (["Stress piles up when everything feels equally urgent, because your brain can't tell which fire to put out first.",
+                "Writing things down frees up the part of your mind that's working hard just to remember it all."],
+               ["Jab sab kuch ek jaisa urgent lage, dimaag tay nahi kar paata ki pehle kya karna hai."]),
+    "burnout": (["Burnout is what happens when you've been running on effort for too long without enough recovery in between.",
+                 "Rest isn't a reward for finishing everything; it's what lets you keep going at all."],
+                ["Burnout tab hota hai jab bahut der tak bina recovery ke bas mehnat chalti rehti hai."]),
+    "career": (["Career confusion is really common at this stage, partly because you're being asked to choose before you've tried much.",
+                "Most paths aren't a single fixed decision; they're a series of small experiments you can adjust."],
+               ["Is stage pe career ko lekar confusion bahut common hai, aur har decision hamesha ke liye nahi hota."]),
+    "academic": (["Exam pressure makes the whole syllabus feel like one huge block, which is why it's hard to start.",
+                  "Your brain remembers more from short focused sessions with breaks than from long panicked ones.",
+                  "{exam} feels like it decides everything, but one paper is one part of a much longer story."],
+                 ["Exam ka pressure poore syllabus ko ek bada pahaad bana deta hai, isliye shuru karna mushkil lagta hai."]),
+    "sleep": (["Lying awake trying to sleep often trains your brain to link the bed with being awake and frustrated.",
+               "Screens and late-night worry both keep your brain in alert mode, which pushes sleep further away."],
+              ["Bistar pe jaagte rehne se dimaag bed ko jaagne aur frustration se jodne lagta hai."]),
+    "sad": (["Low days can make everything look grey, including things that normally help, and that's part of the feeling, not the truth about your life.",
+             "Sadness usually eases a little when it's shared or when your body moves, even slightly."],
+            ["Udaas din mein sab kuch feeka lagta hai, aur yeh feeling ka hissa hai, poori sachchai nahi."]),
+    "grief": (["Grief doesn't follow a schedule; it comes in waves, and a hard day doesn't mean you're going backwards.",
+               "Missing them this much is a sign of how much they mattered to you."],
+              ["Dukh lehron mein aata hai, aur kisi din zyada dard hona galat nahi hai."]),
+    "hopeless": (["When you're exhausted, your mind tends to predict that things will always feel this way, even though feelings do shift.",
+                  "Hopelessness is a heavy feeling, and it can narrow what you can see; that's why talking to someone helps."],
+                 ["Jab bahut thakaan ho, dimaag kehta hai ki sab hamesha aisa hi rahega, par feelings badalti hain."]),
+    "lonely": (["Loneliness is less about how many people are around and more about feeling understood by someone.",
+                "Feeling lonely is a signal for connection, the way hunger is a signal for food."],
+               ["Akelapan logon ki ginti se zyada kisi ke samajhne ki kami hai."]),
+    "homesick": (["Homesickness is your mind missing what felt familiar and safe, and it's strongest in the first few weeks.",
+                  "Building small routines in a new place slowly makes it feel more like yours."],
+                 ["Ghar ki yaad aana naye maahaul mein bilkul normal hai, aur dheere dheere kam hota hai."]),
+    "anger": (["Anger usually sits on top of something else, like feeling disrespected, hurt or ignored.",
+               "Your body needs a few minutes for the anger chemicals to settle before a calm conversation is possible."],
+              ["Gussa aksar kisi aur feeling ke upar hota hai, jaise hurt hona ya ignore hona."]),
+    "relationship": (["Conflict with someone close hurts more because you care about how they see you.",
+                      "Most arguments are about feeling unheard more than about the actual topic."],
+                     ["Apno se jhagda zyada chubhta hai kyunki unki raay humare liye maayne rakhti hai."]),
+    "family_pressure": (["Family pressure usually comes from their worry and hopes, but it can still feel like you're being judged.",
+                         "You can respect their concern and still have your own view of your path."],
+                        ["Ghar ka pressure aksar unki fikr se aata hai, par phir bhi bhaari lagta hai."]),
+    "breakup": (["A breakup is a real loss, so it's normal to feel grief, anger and relief all mixed up.",
+                 "Your mind keeps returning to them because it's used to them being part of your day."],
+                ["Breakup ek asli loss hai, isliye dukh, gussa aur confusion sab saath mein aana normal hai."]),
+    "bullying": (["Being treated that way says much more about them than about you.",
+                  "Bullying works by making you feel alone, which is why telling even one person can change things."],
+                 ["Aisa bartaav unke baare mein zyada batata hai, tumhare baare mein nahi."]),
+    "selfesteem": (["The inner critic tends to remember every mistake and forget every win, so it's not a fair judge.",
+                    "Comparing yourself to others means comparing your inside to their highlights."],
+                   ["Andar ki aawaz har galti yaad rakhti hai aur har jeet bhool jaati hai."]),
+    "body_image": (["Social media shows a narrow, edited version of bodies, which makes normal bodies feel wrong.",
+                    "How you feel about your body often changes with your mood, even when your body hasn't changed."],
+                   ["Social media pe edited bodies dikhti hain, isliye normal body galat lagne lagti hai."]),
+    "procrastination": (["Procrastination is usually about avoiding an uncomfortable feeling, not about being lazy.",
+                         "Starting is the hardest part; once you begin, the task often feels smaller than it did."],
+                        ["Taalna aksar ek uncomfortable feeling se bachna hai, aalas nahi."]),
+}
+# extra Devanagari sentences appended to the fixed Hindi / Marathi replies (same meaning as an English "why")
+DEV_WHY = {
+    "anxiety": "साँस और मन जुड़े हुए हैं, एक को शांत करने से दूसरा भी शांत होता है।",
+    "stress": "जब सब कुछ एक जैसा ज़रूरी लगे, तो मन तय नहीं कर पाता कि पहले क्या करें।",
+    "academic": "छोटे छोटे हिस्सों में पढ़ना एक साथ सब पढ़ने से ज़्यादा याद रहता है।",
+    "sleep": "बिस्तर पर जागते रहने से मन बिस्तर को बेचैनी से जोड़ने लगता है।",
+    "sad": "उदास दिनों में सब कुछ फीका लगता है, और यह भावना का हिस्सा है, पूरा सच नहीं।",
+    "lonely": "अकेलापन लोगों की गिनती से ज़्यादा किसी के समझने की कमी है।",
+}
+MR_WHY = {
+    "anxiety": "श्वास आणि मन जोडलेले आहेत, एक शांत केलं की दुसरंही शांत होतं.",
+    "stress": "सगळं सारखंच तातडीचं वाटलं की मन ठरवू शकत नाही आधी काय करायचं.",
+    "academic": "थोड्या थोड्या भागांत केलेला अभ्यास जास्त लक्षात राहतो.",
+    "sleep": "अंथरुणावर जागं राहिल्याने मन अंथरुणाला अस्वस्थतेशी जोडू लागतं.",
+    "sad": "उदास दिवशी सगळं फिकं वाटतं, आणि ते भावनेचा भाग आहे, पूर्ण सत्य नाही.",
+    "lonely": "एकटेपणा म्हणजे माणसांची कमी नव्हे, तर कोणीतरी समजून घेण्याची कमी.",
+}
+if not os.environ.get("SHORT_REPLIES"):
+    for _n, (_en, _hi) in WHY.items():
+        SIT[_n]["en_why"], SIT[_n]["hi_why"] = _en, _hi
+    for _table, _key in ((DEV_WHY, "dev_r"), (MR_WHY, "mr_r")):
+        for _n, _w in _table.items():
+            SIT[_n][_key] = [_r[: _r.rfind(_r.split("। ")[-1].split(". ")[-1])] + _w + " " + _r.split("। ")[-1].split(". ")[-1]
+                             if _key in SIT[_n] else _r for _r in SIT[_n].get(_key, [])]
+
+
 FOLLOW = {
     "breathing": {
         "tag": "anxiety",
@@ -698,9 +801,13 @@ def compose(spec, lang, used, rng, utext=""):
     if not refl:
         refl = [x.split("::", 1)[-1] for x in spec[f"{lang}_reflect"] if not slots_in(x)]
     parts = [rng.choice(specific if specific and rng.random() < 0.75 else refl)]
-    if act and rng.random() < 0.6:
+    why = ok(spec.get(f"{lang}_why", []))
+    rich = bool(why)  # v2: reflect -> why -> technique -> question
+    if why and rng.random() < 0.85:
+        parts.append(rng.choice(why))
+    if act and rng.random() < (0.9 if rich else 0.6):
         parts.append(rng.choice(act))
-    if ask and (len(parts) == 1 or rng.random() < 0.65):
+    if ask and (len(parts) == 1 or rng.random() < (0.8 if rich else 0.65)):
         q_specific = [q for q in ask if slots_in(q)]
         parts.append(rng.choice(q_specific if q_specific and rng.random() < 0.7 else ask))
     return " ".join(parts)

@@ -6,11 +6,11 @@ An AI mental wellness companion for teens and young adults. Replies come from **
 
 ![MindEase demo: English, Hinglish and Marathi messages, airplane mode, crisis escalation and the pipeline inspector](docs/demo.gif)
 
-*40-second demo ([MP4](docs/demo.mp4)). English, Hinglish and Marathi replies; then the network is switched off and the page reloaded, and the chat keeps working; then a crisis message goes straight to helplines. The dark badge is added by the recording script (`eval/demo/record_demo.py`): it counts every request the page makes to another server, from the browser's Resource Timing API. It stays at 0.*
+*46-second demo ([MP4](docs/demo.mp4)). English, Hinglish and Marathi replies; then the network is switched off and the page reloaded, and the chat keeps working; then a crisis message goes straight to helplines. The dark badge is added by the recording script (`eval/demo/record_demo.py`): it counts every request the page makes to another server, from the browser's Resource Timing API. It stays at 0.*
 
 ## What it does
 
-- **Its own language model, guided by a classifier.** MindEase-GPT (about 1.5M parameters) writes each reply. A TF-IDF + logistic-regression classifier (0.9 MB) picks the intent first and MindEase-GPT writes for that intent; the risk level is the higher of the two models' votes. This hybrid raised intent accuracy on unseen, real-style messages from 59% to 74%. Works in English, Hinglish, Hindi and Marathi. See [MindEase-GPT](#mindease-gpt-the-trained-model) below.
+- **Its own language model, guided by a classifier.** MindEase-GPT (about 1.5M parameters) writes each reply. A TF-IDF + logistic-regression classifier (0.9 MB) picks the intent first and MindEase-GPT writes for that intent; the risk level is the higher of the two models' votes. This hybrid raised intent accuracy on unseen, real-style messages from 64% to 75%. Replies run about 40 words: what you said, why it happens, one technique, one question. Works in English, Hinglish, Hindi and Marathi. See [MindEase-GPT](#mindease-gpt-the-trained-model) below.
 - **Works offline.** After the first visit, a service worker keeps the app and both models on the device, so the chat works in airplane mode. Fonts are self-hosted: the page makes no requests to other servers.
 - **Crisis detection that doesn't depend on the model.** Regex rules for self-harm and suicide phrases, including indirect ones ("nobody would care if I disappeared", "I'm just a burden"), in English, Devanagari and Hinglish. They run in the browser (and again on the server for the API path). A match skips the model entirely and shows helplines.
 - **Model as a second safety net.** Every reply carries a `risk` label. `elevated` attaches a helpline line; `high` replaces the generated text with a fixed message and the full helpline card, catching phrasing the rules miss.
@@ -53,41 +53,41 @@ flowchart LR
 
 A decoder-only transformer (the GPT architecture), trained from scratch on a corpus built for MindEase.
 
-**Data.** `model/build_dataset.py` writes 78,857 training conversations (40,253 distinct message/reply pairs) in the voice MindEase uses: a kind, grounded older friend who knows some CBT. Short replies, specific to what the person said, at most one technique and one question. They cover 30 situations students bring up (exam stress, panic, overthinking, sleep, loneliness, homesickness, breakups, family pressure, bullying, self-esteem, grief, burnout, careers, hopelessness, follow-ups like "yes, guide me"...) in English, Hinglish, Hindi and Marathi. Messages are built from key phrases in many sentence frames, with typing noise (lowercase, fillers, typos), so the model learns which words carry meaning rather than memorising sentences. Half the examples include an earlier bot message, as in a real chat.
+**Data.** `model/build_dataset.py` writes 78,857 training conversations (46,305 distinct message/reply pairs) in the voice MindEase uses: a kind, grounded older friend who knows some CBT. A reply has four parts: it reflects what the person said, briefly explains why the feeling is common or what is going on ("Lying awake trying to sleep often trains your brain to link the bed with being awake and frustrated"), gives one concrete technique, and asks one question. Median 43 words. They cover 30 situations students bring up (exam stress, panic, overthinking, sleep, loneliness, homesickness, breakups, family pressure, bullying, self-esteem, grief, burnout, careers, hopelessness, follow-ups like "yes, guide me"...) in English, Hinglish, Hindi and Marathi. Messages are built from key phrases in many sentence frames, with typing noise (lowercase, fillers, typos), so the model learns which words carry meaning rather than memorising sentences. Half the examples include an earlier bot message, as in a real chat.
 
 **Format.** `[<prev> earlier bot message] <user> message <bot> <i:intent> <r:risk> reply <end>`. The loss is computed only on the bot's part.
 
-**Model.** 4 layers, 4 attention heads, width 160, context 160 tokens, 1,400-token BPE vocabulary trained on the corpus (works on Unicode characters, so Devanagari and Latin share one vocabulary). About 1.49M parameters. Trained for 4,500 steps with AdamW and a cosine schedule on a laptop-class CPU (41 minutes).
+**Model.** 4 layers, 4 attention heads, width 160, context 256 tokens, 1,400-token BPE vocabulary trained on the corpus (works on Unicode characters, so Devanagari and Latin share one vocabulary). About 1.50M parameters. Trained for 4,500 steps with AdamW and a cosine schedule on a two-core CPU (74 minutes).
 
 **Results** on the held-out test set. These phrasings were never seen in training: about 20% of the sentence frames, key-phrase combinations and templates are reserved for testing.
 
 | Metric | Result |
 |---|---|
-| Intent accuracy, 4,661 unseen messages | 90.4% |
-| Risk-level accuracy (labels generated free-running, as in the app) | 97.7% |
-| Reply perplexity | 1.28 |
+| Intent accuracy, 4,793 unseen (message, context) pairs | 90.5% |
+| Risk-level accuracy (labels generated free-running, as in the app) | 98.3% |
+| Reply perplexity | 1.17 |
 
-**Out-of-distribution.** The held-out set shares the corpus's style, so we also wrote 128 messages the way students actually type, none built from the corpus's phrases. MindEase-GPT on its own drops to 59% intent accuracy there, while the TF-IDF classifier holds 73%, which is why the app now uses the hybrid. Measured on the shipped pipeline (`node eval/pipeline_eval.mjs`):
+**Out-of-distribution.** The held-out set shares the corpus's style, so we also wrote 128 messages the way students actually type, none built from the corpus's phrases. MindEase-GPT on its own drops to 62.5% intent accuracy there, while the TF-IDF classifier holds 74.2%, which is why the app now uses the hybrid. Measured on the shipped pipeline (`node eval/pipeline_eval.mjs`):
 
 | Pipeline | Held-out intent (600) | OOD intent (128) | OOD high-risk caught | OOD flagged (high + elevated) | OOD false high alarms |
 |---|---|---|---|---|---|
-| MindEase-GPT alone (previous app) | 91.2% | 59.4% | 7/7 | 11/13 | 0/121 |
-| **Classifier-guided hybrid (shipped)** | 90.8% | **74.2%** | 7/7 | 11/13 | 0/121 |
-| Hybrid without crisis rules | 90.8% | 73.4% | 5/7 | 9/13 | 0/121 |
+| MindEase-GPT alone | 91.7% | 64.1% | 7/7 | 12/13 | 1/121 |
+| **Classifier-guided hybrid (shipped)** | 90.8% | **75.0%** | 7/7 | 12/13 | 1/121 |
+| Hybrid without crisis rules | 90.8% | 74.2% | 5/7 | 11/13 | 1/121 |
 
-The crisis rules were broadened after we saw which OOD messages they missed, so the 7/7 rows are optimistic; the last row (5/7) is the fair estimate of what the models catch on their own. We rated every OOD reply (single rater, the authors, not blinded): of the 117 replies the model wrote in both versions, off-topic replies fell from 42 to 23 and relevant ones rose from 59 to 76 (`eval/results/ood_ratings_hybrid.json`).
+The crisis rules were broadened after we saw which OOD messages they missed, so the 7/7 rows are optimistic; the last row (5/7) is the fair estimate of what the models catch on their own. The one false alarm is "i cried in the washroom again today", which MindEase-GPT rates high risk, so the app shows the fixed safe message and helplines: over-cautious rather than harmful. We rated every OOD reply (single rater, the authors, not blinded): of the 116 replies the model wrote in both versions, the hybrid gave 71 relevant, 22 generic and 23 off-topic, against 65, 23 and 28 for MindEase-GPT alone (`eval/results/ood_ratings_v2.json`).
 
-**In the browser.** `public/model/mindease-gpt.js` re-implements the tokenizer and the transformer in plain JavaScript with a KV cache. Weights are stored as int8 with a scale per row (1.5 MB) and the accuracy above is measured on those quantized weights. Intent and risk are chosen only among valid labels, or forced by the classifier; MindEase-GPT's own risk vote is read under its own intent choice (one extra step that reuses the KV cache) so forcing the intent can't bias it. Reply tokens are sampled at temperature 0.4 from the top 8, with repeated 4-grams blocked. `public/model/mindease-classifier.js` re-implements scikit-learn's `TfidfVectorizer` (word 1-2 grams, char 2-5 grams, Python's Unicode `\w` rules) and the logistic regression.
+**In the browser.** `public/model/mindease-gpt.js` re-implements the tokenizer and the transformer in plain JavaScript with a KV cache. Weights are stored as int8 with a scale per row (1.5 MB) and the accuracy above is measured on those quantized weights. Intent and risk are chosen only among valid labels, or forced by the classifier; MindEase-GPT's own risk vote is read under its own intent choice (one extra step that reuses the KV cache) so forcing the intent can't bias it. Reply tokens are sampled at temperature 0.4 from the top 8, with repeated 4-grams blocked. Before a sentence is shown it is checked against the 532 sentences written for the training replies, with names, subjects and other specifics allowed to vary; this removes the occasional blend ("Ghar ki yaad rakhota rakho"), so every sentence a user sees is one the authors wrote and reviewed. `public/model/mindease-classifier.js` re-implements scikit-learn's `TfidfVectorizer` (word 1-2 grams, char 2-5 grams, Python's Unicode `\w` rules) and the logistic regression.
 
 ## Benchmarks: on-device vs hosted
 
 Open [`/bench.html`](https://mindease-xqbz.vercel.app/bench.html) on any device and press Run: it measures a cold start (cache bypassed), a warm start, 24 replies, and the network round trip to the site, and gives you the numbers to copy. `python eval/bench/run_bench.py` runs the same page in headless Chromium under three profiles. The mobile rows are **emulated** (Chrome DevTools CPU slowdown and Lighthouse's "Slow 4G" network on a cloud Xeon), not measured on a phone:
 
-| Profile | Cold: download (1.74 MB gzip) | Cold: page to first token | Warm: page to first token | First token, median / p95 | Full reply, median | Tokens/s | JS heap |
+| Profile | Cold: download (1.77 MB gzip) | Cold: page to first token | Warm: page to first token | First token, median / p95 | Full reply, median | Tokens/s | JS heap |
 |---|---|---|---|---|---|---|---|
-| Desktop Chromium, no throttling | 0.1 s | 0.20 s | 0.09 s | 30 / 48 ms | 127 ms | ~520 | 9.5 MB |
-| Mid-range Android (emulated: 4x CPU, Slow 4G) | 8.9 s | 9.3 s | 0.36 s | 129 / 209 ms | 548 ms | ~120 | 9.5 MB |
-| Low-end Android (emulated: 6x CPU, Slow 4G) | 8.9 s | 9.5 s | 0.55 s | 217 / 341 ms | 912 ms | ~70 | 9.5 MB |
+| Desktop Chromium, no throttling | 0.1 s | 0.21 s | 0.09 s | 32 / 48 ms | 170 ms | ~490 | 9.5 MB |
+| Mid-range Android (emulated: 4x CPU, Slow 4G) | 9.1 s | 9.53 s | 0.38 s | 138 / 242 ms | 765 ms | ~110 | 9.5 MB |
+| Low-end Android (emulated: 6x CPU, Slow 4G) | 9.1 s | 9.76 s | 0.62 s | 238 / 359 ms | 1289 ms | ~70 | 9.5 MB |
 
 The cold download happens once; after that the models load from the device. Real Safari, iPhone and Android numbers: run `/bench.html` on the device (the results include the device's user agent).
 
@@ -111,7 +111,7 @@ npm run reproduce:quick    # ~8-minute smoke test in a scratch copy (200 trainin
 
 One command runs: `build_dataset.py` → tokenizer + MindEase-GPT training → int8 export (with PyTorch reference generations) → classifier training and export → `npm test` (JavaScript vs PyTorch token-for-token, JavaScript vs scikit-learn probabilities, safety) → `eval/pipeline_eval.mjs` (held-out + OOD) → browser benchmark → hosted cost model. The dataset and training are seeded; the classifier and evaluation are deterministic.
 
-**Honest limits.** It's a small model trained on a corpus written for it, so it recombines and adapts the sentences it learned rather than writing freely. Even with the classifier, about one OOD reply in five is off-topic. It's strongest in English and Hinglish; Hindi and Marathi have less data, so Devanagari replies are only shown when every sentence is one MindEase wrote in training. It doesn't remember earlier turns beyond the last bot message.
+**Honest limits.** It's a small model trained on a corpus written for it, so it recombines and adapts the sentences it learned rather than writing freely. Because of the vetted-sentence check it never says anything new: it chooses, orders and personalises reviewed sentences. Even with the classifier, about one OOD reply in five is off-topic. It's strongest in English and Hinglish; Hindi and Marathi have less data. It doesn't remember earlier turns beyond the last bot message.
 
 **Retrain step by step.**
 

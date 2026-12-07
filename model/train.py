@@ -26,7 +26,7 @@ DATA = os.environ.get("DATA_DIR") or os.path.join(HERE, "data")
 ART = os.environ.get("ART_DIR") or os.path.join(HERE, "artifacts")
 TEST_DATA = os.environ.get("TEST_DIR") or os.path.join(HERE, "data")  # ablations are all scored on the standard test set
 
-CFG = dict(vocab_size=1400, block=160, n_layer=4, n_head=4, d=160, dropout=0.1)
+CFG = dict(vocab_size=1400, block=256, n_layer=4, n_head=4, d=160, dropout=0.1)
 TRAIN = dict(batch=48, steps=int(os.environ.get("STEPS", 4500)), lr=3e-3, min_lr=2e-4, warmup=150, wd=0.05, seed=1337,
              eval_every=500)
 

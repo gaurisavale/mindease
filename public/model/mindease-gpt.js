@@ -136,7 +136,7 @@ export class MindEaseGPT {
     const { block } = this.cfg;
     const u = [this.sp.user, ...this.tok.encode(' ' + user).slice(0, 48)];
     let ctx = prev ? [this.sp.prev, ...this.tok.encode(' ' + prev)] : [];
-    const room = Math.max(0, block - u.length - 1 - 96); // leave space for the reply
+    const room = Math.max(0, block - u.length - 1 - 150); // leave space for the reply
     ctx = room ? ctx.slice(-room) : [];
     return [...ctx, ...u, this.sp.bot];
   }
@@ -148,7 +148,7 @@ export class MindEaseGPT {
    * gets the model's own choice and returns the tag to use. The model's own choice is reported as
    * modelIntent / modelRisk.
    */
-  generate({ prev = '', user, temperature = 0.4, topK = 8, maxNew = 90, rng = Math.random, intent, risk } = {}) {
+  generate({ prev = '', user, temperature = 0.4, topK = 8, maxNew = 150, rng = Math.random, intent, risk } = {}) {
     const now = () => (globalThis.performance || Date).now();
     const t0 = now();
     let tPrefill = 0, tFirst = 0;

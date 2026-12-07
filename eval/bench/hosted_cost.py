@@ -2,7 +2,7 @@
 
 The hosted path (api/chat.js) sends the system prompt + reply tool schema + up to 16 previous messages
 on every turn. On-device MindEase sends nothing: its marginal cost per session is the static download
-(1.74 MB gzip, once per device, then cached), served from a free static host.
+(1.77 MB gzip, once per device, then cached), served from a free static host.
 
     python eval/bench/hosted_cost.py
 """

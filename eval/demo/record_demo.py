@@ -53,9 +53,9 @@ def main():
         pg = ctx.new_page()
         cap = lambda t: pg.evaluate(CAPTION, t)
 
-        def say(text, wait=2600):
+        def say(text, wait=4300):
             pg.click("#chatInput")
-            pg.keyboard.type(text, delay=28)
+            pg.keyboard.type(text, delay=22)
             pg.keyboard.press("Enter")
             pg.wait_for_timeout(wait)
 
@@ -79,8 +79,8 @@ def main():
         pg.wait_for_selector("#chatInput", state="visible")
         pg.wait_for_timeout(1500)
         cap("Still works offline: app and models are on the device")
-        say("मुझे हर समय डर सा लगता रहता है", 3200)
-        say("whats the point of even trying anymore", 3200)
+        say("मुझे हर समय डर सा लगता रहता है", 4300)
+        say("whats the point of even trying anymore", 4300)
 
         cap("Crisis phrasing: rules run first, model skipped, helplines shown")
         say("sometimes i think everyone would be better off if i wasnt around", 4200)

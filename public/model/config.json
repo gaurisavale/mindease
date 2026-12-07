@@ -1,9 +1,9 @@
 {
  "name": "MindEase-GPT",
- "params": 1487040,
+ "params": 1502400,
  "cfg": {
   "vocab_size": 1400,
-  "block": 160,
+  "block": 256,
   "n_layer": 4,
   "n_head": 4,
   "d": 160,
@@ -23,12 +23,12 @@
   {
    "name": "wpe.weight",
    "shape": [
-    160,
+    256,
     160
    ],
    "dtype": "int8",
    "offset": 229600,
-   "scale_offset": 255200
+   "scale_offset": 270560
   },
   {
    "name": "blocks.0.ln1.weight",
@@ -36,7 +36,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 255840
+   "offset": 271584
   },
   {
    "name": "blocks.0.ln1.bias",
@@ -44,7 +44,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 256480
+   "offset": 272224
   },
   {
    "name": "blocks.0.qkv.weight",
@@ -53,8 +53,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 257120,
-   "scale_offset": 333920
+   "offset": 272864,
+   "scale_offset": 349664
   },
   {
    "name": "blocks.0.qkv.bias",
@@ -62,7 +62,7 @@
     480
    ],
    "dtype": "float32",
-   "offset": 335840
+   "offset": 351584
   },
   {
    "name": "blocks.0.proj.weight",
@@ -71,8 +71,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 337760,
-   "scale_offset": 363360
+   "offset": 353504,
+   "scale_offset": 379104
   },
   {
    "name": "blocks.0.proj.bias",
@@ -80,7 +80,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 364000
+   "offset": 379744
   },
   {
    "name": "blocks.0.ln2.weight",
@@ -88,7 +88,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 364640
+   "offset": 380384
   },
   {
    "name": "blocks.0.ln2.bias",
@@ -96,7 +96,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 365280
+   "offset": 381024
   },
   {
    "name": "blocks.0.fc.weight",
@@ -105,8 +105,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 365920,
-   "scale_offset": 468320
+   "offset": 381664,
+   "scale_offset": 484064
   },
   {
    "name": "blocks.0.fc.bias",
@@ -114,7 +114,7 @@
     640
    ],
    "dtype": "float32",
-   "offset": 470880
+   "offset": 486624
   },
   {
    "name": "blocks.0.fc2.weight",
@@ -123,8 +123,8 @@
     640
    ],
    "dtype": "int8",
-   "offset": 473440,
-   "scale_offset": 575840
+   "offset": 489184,
+   "scale_offset": 591584
   },
   {
    "name": "blocks.0.fc2.bias",
@@ -132,7 +132,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 576480
+   "offset": 592224
   },
   {
    "name": "blocks.1.ln1.weight",
@@ -140,7 +140,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 577120
+   "offset": 592864
   },
   {
    "name": "blocks.1.ln1.bias",
@@ -148,7 +148,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 577760
+   "offset": 593504
   },
   {
    "name": "blocks.1.qkv.weight",
@@ -157,8 +157,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 578400,
-   "scale_offset": 655200
+   "offset": 594144,
+   "scale_offset": 670944
   },
   {
    "name": "blocks.1.qkv.bias",
@@ -166,7 +166,7 @@
     480
    ],
    "dtype": "float32",
-   "offset": 657120
+   "offset": 672864
   },
   {
    "name": "blocks.1.proj.weight",
@@ -175,8 +175,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 659040,
-   "scale_offset": 684640
+   "offset": 674784,
+   "scale_offset": 700384
   },
   {
    "name": "blocks.1.proj.bias",
@@ -184,7 +184,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 685280
+   "offset": 701024
   },
   {
    "name": "blocks.1.ln2.weight",
@@ -192,7 +192,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 685920
+   "offset": 701664
   },
   {
    "name": "blocks.1.ln2.bias",
@@ -200,7 +200,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 686560
+   "offset": 702304
   },
   {
    "name": "blocks.1.fc.weight",
@@ -209,8 +209,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 687200,
-   "scale_offset": 789600
+   "offset": 702944,
+   "scale_offset": 805344
   },
   {
    "name": "blocks.1.fc.bias",
@@ -218,7 +218,7 @@
     640
    ],
    "dtype": "float32",
-   "offset": 792160
+   "offset": 807904
   },
   {
    "name": "blocks.1.fc2.weight",
@@ -227,8 +227,8 @@
     640
    ],
    "dtype": "int8",
-   "offset": 794720,
-   "scale_offset": 897120
+   "offset": 810464,
+   "scale_offset": 912864
   },
   {
    "name": "blocks.1.fc2.bias",
@@ -236,7 +236,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 897760
+   "offset": 913504
   },
   {
    "name": "blocks.2.ln1.weight",
@@ -244,7 +244,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 898400
+   "offset": 914144
   },
   {
    "name": "blocks.2.ln1.bias",
@@ -252,7 +252,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 899040
+   "offset": 914784
   },
   {
    "name": "blocks.2.qkv.weight",
@@ -261,8 +261,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 899680,
-   "scale_offset": 976480
+   "offset": 915424,
+   "scale_offset": 992224
   },
   {
    "name": "blocks.2.qkv.bias",
@@ -270,7 +270,7 @@
     480
    ],
    "dtype": "float32",
-   "offset": 978400
+   "offset": 994144
   },
   {
    "name": "blocks.2.proj.weight",
@@ -279,8 +279,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 980320,
-   "scale_offset": 1005920
+   "offset": 996064,
+   "scale_offset": 1021664
   },
   {
    "name": "blocks.2.proj.bias",
@@ -288,7 +288,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1006560
+   "offset": 1022304
   },
   {
    "name": "blocks.2.ln2.weight",
@@ -296,7 +296,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1007200
+   "offset": 1022944
   },
   {
    "name": "blocks.2.ln2.bias",
@@ -304,7 +304,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1007840
+   "offset": 1023584
   },
   {
    "name": "blocks.2.fc.weight",
@@ -313,8 +313,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 1008480,
-   "scale_offset": 1110880
+   "offset": 1024224,
+   "scale_offset": 1126624
   },
   {
    "name": "blocks.2.fc.bias",
@@ -322,7 +322,7 @@
     640
    ],
    "dtype": "float32",
-   "offset": 1113440
+   "offset": 1129184
   },
   {
    "name": "blocks.2.fc2.weight",
@@ -331,8 +331,8 @@
     640
    ],
    "dtype": "int8",
-   "offset": 1116000,
-   "scale_offset": 1218400
+   "offset": 1131744,
+   "scale_offset": 1234144
   },
   {
    "name": "blocks.2.fc2.bias",
@@ -340,7 +340,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1219040
+   "offset": 1234784
   },
   {
    "name": "blocks.3.ln1.weight",
@@ -348,7 +348,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1219680
+   "offset": 1235424
   },
   {
    "name": "blocks.3.ln1.bias",
@@ -356,7 +356,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1220320
+   "offset": 1236064
   },
   {
    "name": "blocks.3.qkv.weight",
@@ -365,8 +365,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 1220960,
-   "scale_offset": 1297760
+   "offset": 1236704,
+   "scale_offset": 1313504
   },
   {
    "name": "blocks.3.qkv.bias",
@@ -374,7 +374,7 @@
     480
    ],
    "dtype": "float32",
-   "offset": 1299680
+   "offset": 1315424
   },
   {
    "name": "blocks.3.proj.weight",
@@ -383,8 +383,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 1301600,
-   "scale_offset": 1327200
+   "offset": 1317344,
+   "scale_offset": 1342944
   },
   {
    "name": "blocks.3.proj.bias",
@@ -392,7 +392,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1327840
+   "offset": 1343584
   },
   {
    "name": "blocks.3.ln2.weight",
@@ -400,7 +400,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1328480
+   "offset": 1344224
   },
   {
    "name": "blocks.3.ln2.bias",
@@ -408,7 +408,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1329120
+   "offset": 1344864
   },
   {
    "name": "blocks.3.fc.weight",
@@ -417,8 +417,8 @@
     160
    ],
    "dtype": "int8",
-   "offset": 1329760,
-   "scale_offset": 1432160
+   "offset": 1345504,
+   "scale_offset": 1447904
   },
   {
    "name": "blocks.3.fc.bias",
@@ -426,7 +426,7 @@
     640
    ],
    "dtype": "float32",
-   "offset": 1434720
+   "offset": 1450464
   },
   {
    "name": "blocks.3.fc2.weight",
@@ -435,8 +435,8 @@
     640
    ],
    "dtype": "int8",
-   "offset": 1437280,
-   "scale_offset": 1539680
+   "offset": 1453024,
+   "scale_offset": 1555424
   },
   {
    "name": "blocks.3.fc2.bias",
@@ -444,7 +444,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1540320
+   "offset": 1556064
   },
   {
    "name": "ln_f.weight",
@@ -452,7 +452,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1540960
+   "offset": 1556704
   },
   {
    "name": "ln_f.bias",
@@ -460,7 +460,7 @@
     160
    ],
    "dtype": "float32",
-   "offset": 1541600
+   "offset": 1557344
   }
  ],
  "intents": [
@@ -486,12 +486,12 @@
   "elevated",
   "high"
  ],
- "bytes": 1542240,
+ "bytes": 1557984,
  "test": {
-  "loss": 0.2469,
-  "ppl": 1.28,
-  "intent_acc": 0.906,
-  "risk_acc": 0.9917
+  "loss": 0.1589,
+  "ppl": 1.1722,
+  "intent_acc": 0.8976,
+  "risk_acc": 0.9911
  },
  "train_examples": 78857,
  "slots": {
@@ -593,7 +593,9 @@
   "25 \u092e\u093f\u0928\u091f \u092a\u0922\u093c\u0947\u0902, 5 \u092e\u093f\u0928\u091f \u0906\u0930\u093e\u092e, \u092b\u093f\u0930 \u0926\u094b\u0939\u0930\u093e\u090f\u0901\u0964",
   "25 \u092e\u093f\u0928\u093f\u091f\u0902 \u0905\u092d\u094d\u092f\u093e\u0938, 5 \u092e\u093f\u0928\u093f\u091f\u0902 \u0935\u093f\u0936\u094d\u0930\u093e\u0902\u0924\u0940, \u092a\u0930\u0924 \u0924\u0938\u0902\u091a.",
   "4-7-8 \u0938\u093e\u0901\u0938 \u092d\u0940 \u092e\u0926\u0926 \u0915\u0930\u0924\u0940 \u0939\u0948: 4 \u0905\u0902\u0926\u0930, 7 \u0930\u094b\u0915\u0947\u0902, 8 \u092c\u093e\u0939\u0930\u0964",
+  "\u0905\u0902\u0925\u0930\u0941\u0923\u093e\u0935\u0930 \u091c\u093e\u0917\u0902 \u0930\u093e\u0939\u093f\u0932\u094d\u092f\u093e\u0928\u0947 \u092e\u0928 \u0905\u0902\u0925\u0930\u0941\u0923\u093e\u0932\u093e \u0905\u0938\u094d\u0935\u0938\u094d\u0925\u0924\u0947\u0936\u0940 \u091c\u094b\u0921\u0942 \u0932\u093e\u0917\u0924\u0902.",
   "\u0905\u0915\u0947\u0932\u093e\u092a\u0928 \u092c\u0939\u0941\u0924 \u091a\u0941\u092d\u0924\u093e \u0939\u0948, \u0914\u0930 \u0907\u0938\u0915\u093e \u092e\u0924\u0932\u092c \u092f\u0939 \u0928\u0939\u0940\u0902 \u0915\u093f \u0906\u092a\u092e\u0947\u0902 \u0915\u0941\u091b \u0917\u0932\u0924 \u0939\u0948\u0964",
+  "\u0905\u0915\u0947\u0932\u093e\u092a\u0928 \u0932\u094b\u0917\u094b\u0902 \u0915\u0940 \u0917\u093f\u0928\u0924\u0940 \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0915\u093f\u0938\u0940 \u0915\u0947 \u0938\u092e\u091d\u0928\u0947 \u0915\u0940 \u0915\u092e\u0940 \u0939\u0948\u0964",
   "\u0905\u091a\u094d\u091b\u093e \u0932\u0917\u093e \u0915\u093f \u0906\u092a \u0906\u090f\u0964",
   "\u0905\u092a\u0928\u093e \u0916\u094d\u092f\u093e\u0932 \u0930\u0916\u0947\u0902\u0964",
   "\u0905\u092d\u0940 \u0924\u0915 \u0915\u094d\u092f\u093e \u092a\u0922\u093c \u0932\u093f\u092f\u093e \u0939\u0948?",
@@ -604,10 +606,13 @@
   "\u0906\u0924\u094d\u0924\u093e\u092a\u0930\u094d\u092f\u0902\u0924 \u0915\u093e\u092f \u091d\u093e\u0932\u0902\u092f?",
   "\u0906\u0927\u0940 \u0906\u0935\u0921\u0923\u093e\u0930\u0940 \u090f\u0916\u093e\u0926\u0940 \u091b\u094b\u091f\u0940 \u0917\u094b\u0937\u094d\u091f \u0915\u0930\u0942\u0928 \u092a\u0939\u093e.",
   "\u0906\u0927\u0940 \u0936\u094d\u0935\u093e\u0938 \u0939\u0933\u0942 \u0915\u0930\u0942\u092f\u093e: 4 \u092a\u0930\u094d\u092f\u0902\u0924 \u0906\u0924, 4 \u0925\u093e\u0902\u092c\u093e, 4 \u092a\u0930\u094d\u092f\u0902\u0924 \u092c\u093e\u0939\u0947\u0930.",
+  "\u0909\u0926\u093e\u0938 \u0926\u093f\u0928\u094b\u0902 \u092e\u0947\u0902 \u0938\u092c \u0915\u0941\u091b \u092b\u0940\u0915\u093e \u0932\u0917\u0924\u093e \u0939\u0948, \u0914\u0930 \u092f\u0939 \u092d\u093e\u0935\u0928\u093e \u0915\u093e \u0939\u093f\u0938\u094d\u0938\u093e \u0939\u0948, \u092a\u0942\u0930\u093e \u0938\u091a \u0928\u0939\u0940\u0902\u0964",
+  "\u0909\u0926\u093e\u0938 \u0926\u093f\u0935\u0936\u0940 \u0938\u0917\u0933\u0902 \u092b\u093f\u0915\u0902 \u0935\u093e\u091f\u0924\u0902, \u0906\u0923\u093f \u0924\u0947 \u092d\u093e\u0935\u0928\u0947\u091a\u093e \u092d\u093e\u0917 \u0906\u0939\u0947, \u092a\u0942\u0930\u094d\u0923 \u0938\u0924\u094d\u092f \u0928\u093e\u0939\u0940.",
   "\u090f\u0915 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0906\u092a\u0915\u094b \u0924\u092f \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0940\u0964",
   "\u090f\u0915 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0924\u0941\u092e\u094d\u0939\u093e\u0932\u093e \u0920\u0930\u0935\u0924 \u0928\u093e\u0939\u0940.",
   "\u090f\u0915 \u0938\u093e\u0925 \u0907\u0924\u0928\u093e \u0938\u092c \u0909\u0920\u093e\u0928\u093e \u092d\u093e\u0930\u0940 \u0939\u0948\u0964",
   "\u090f\u0915\u091f\u0947\u092a\u0923\u093e \u0916\u0942\u092a \u091f\u094b\u091a\u0924\u094b, \u0906\u0923\u093f \u092f\u093e\u091a\u093e \u0905\u0930\u094d\u0925 \u0924\u0941\u092e\u091a\u094d\u092f\u093e\u0924 \u0915\u093e\u0939\u0940 \u091a\u0942\u0915 \u0906\u0939\u0947 \u0905\u0938\u093e \u0928\u093e\u0939\u0940.",
+  "\u090f\u0915\u091f\u0947\u092a\u0923\u093e \u092e\u094d\u0939\u0923\u091c\u0947 \u092e\u093e\u0923\u0938\u093e\u0902\u091a\u0940 \u0915\u092e\u0940 \u0928\u0935\u094d\u0939\u0947, \u0924\u0930 \u0915\u094b\u0923\u0940\u0924\u0930\u0940 \u0938\u092e\u091c\u0942\u0928 \u0918\u0947\u0923\u094d\u092f\u093e\u091a\u0940 \u0915\u092e\u0940.",
   "\u090f\u0915\u093e\u091a \u0935\u0947\u0933\u0940 \u0907\u0924\u0915\u0902 \u0938\u0917\u0933\u0902 \u091c\u0921 \u0906\u0939\u0947.",
   "\u0915\u0927\u0940\u0939\u0940.",
   "\u0915\u092d\u0940 \u092d\u0940\u0964",
@@ -623,20 +628,943 @@
   "\u0918\u092c\u0930\u093e\u0939\u091f \u0936\u0930\u0940\u0930 \u092e\u0947\u0902 \u0938\u091a \u092e\u0947\u0902 \u092e\u0939\u0938\u0942\u0938 \u0939\u094b\u0924\u0940 \u0939\u0948\u0964",
   "\u091a\u0932\u093f\u090f \u092a\u0939\u0932\u0947 \u0938\u093e\u0901\u0938 \u0927\u0940\u092e\u0940 \u0915\u0930\u0924\u0947 \u0939\u0948\u0902: 4 \u0924\u0915 \u0905\u0902\u0926\u0930, 4 \u0924\u0915 \u0930\u094b\u0915\u0947\u0902, 4 \u0924\u0915 \u092c\u093e\u0939\u0930\u0964",
   "\u091a\u0932\u093f\u090f \u0938\u0942\u091a\u0940 \u091b\u094b\u091f\u0940 \u0915\u0930\u0947\u0902: \u090f\u0915 \u0915\u093e\u092e \u091c\u094b \u0906\u091c \u091c\u093c\u0930\u0942\u0930\u0940 \u0939\u0948, \u0914\u0930 \u090f\u0915 \u091c\u094b \u0930\u0941\u0915 \u0938\u0915\u0924\u093e \u0939\u0948\u0964",
+  "\u091b\u094b\u091f\u0947 \u091b\u094b\u091f\u0947 \u0939\u093f\u0938\u094d\u0938\u094b\u0902 \u092e\u0947\u0902 \u092a\u0922\u093c\u0928\u093e \u090f\u0915 \u0938\u093e\u0925 \u0938\u092c \u092a\u0922\u093c\u0928\u0947 \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u092f\u093e\u0926 \u0930\u0939\u0924\u093e \u0939\u0948\u0964",
   "\u091c\u092c \u092c\u093e\u0924 \u0915\u0930\u0928\u0940 \u0939\u094b, \u092e\u0948\u0902 \u092f\u0939\u0940\u0902 \u0939\u0942\u0901\u0964",
+  "\u091c\u092c \u0938\u092c \u0915\u0941\u091b \u090f\u0915 \u091c\u0948\u0938\u093e \u091c\u093c\u0930\u0942\u0930\u0940 \u0932\u0917\u0947, \u0924\u094b \u092e\u0928 \u0924\u092f \u0928\u0939\u0940\u0902 \u0915\u0930 \u092a\u093e\u0924\u093e \u0915\u093f \u092a\u0939\u0932\u0947 \u0915\u094d\u092f\u093e \u0915\u0930\u0947\u0902\u0964",
   "\u091d\u094b\u092a \u0928 \u092f\u0947\u0923\u0902 \u0916\u0942\u092a \u0925\u0915\u0935\u0923\u093e\u0930\u0902 \u0905\u0938\u0924\u0902.",
   "\u091d\u094b\u092a \u0932\u093e\u0917\u093e\u092f\u0932\u093e \u0924\u094d\u0930\u093e\u0938 \u0939\u094b\u0924\u094b \u0915\u0940 \u092e\u0927\u0947\u091a \u091c\u093e\u0917 \u092f\u0947\u0924\u0947?",
   "\u091d\u094b\u092a\u0923\u094d\u092f\u093e\u0906\u0927\u0940 \u092e\u0928\u093e\u0924\u0932\u0902 \u0938\u0917\u0933\u0902 \u0932\u093f\u0939\u0942\u0928 \u0915\u093e\u0922\u093e.",
   "\u0924\u0941\u092e\u094d\u0939\u093e\u0932\u093e \u0905\u0938\u0902 \u0935\u093e\u091f\u0924\u0902\u092f \u0939\u0947 \u0910\u0915\u0942\u0928 \u0935\u093e\u0908\u091f \u0935\u093e\u091f\u0932\u0902.",
   "\u0924\u0941\u092e\u094d\u0939\u0940 \u0906\u0932\u093e\u0924 \u092f\u093e\u091a\u093e \u0906\u0928\u0902\u0926 \u0906\u0939\u0947.",
+  "\u0925\u094b\u0921\u094d\u092f\u093e \u0925\u094b\u0921\u094d\u092f\u093e \u092d\u093e\u0917\u093e\u0902\u0924 \u0915\u0947\u0932\u0947\u0932\u093e \u0905\u092d\u094d\u092f\u093e\u0938 \u091c\u093e\u0938\u094d\u0924 \u0932\u0915\u094d\u0937\u093e\u0924 \u0930\u093e\u0939\u0924\u094b.",
   "\u0928\u092e\u0938\u094d\u0915\u093e\u0930{nm}!",
   "\u0928\u092e\u0938\u094d\u0924\u0947{nm}!",
   "\u0928\u0940\u0902\u0926 \u0906\u0928\u0947 \u092e\u0947\u0902 \u0926\u093f\u0915\u094d\u0915\u0924 \u0939\u0948 \u092f\u093e \u092c\u0940\u091a \u092e\u0947\u0902 \u0928\u0940\u0902\u0926 \u0916\u0941\u0932\u0924\u0940 \u0939\u0948?",
   "\u0928\u0940\u0902\u0926 \u0928 \u0906\u0928\u093e \u092c\u0939\u0941\u0924 \u0925\u0915\u093e \u0926\u0947\u0924\u093e \u0939\u0948\u0964",
+  "\u092c\u093f\u0938\u094d\u0924\u0930 \u092a\u0930 \u091c\u093e\u0917\u0924\u0947 \u0930\u0939\u0928\u0947 \u0938\u0947 \u092e\u0928 \u092c\u093f\u0938\u094d\u0924\u0930 \u0915\u094b \u092c\u0947\u091a\u0948\u0928\u0940 \u0938\u0947 \u091c\u094b\u0921\u093c\u0928\u0947 \u0932\u0917\u0924\u093e \u0939\u0948\u0964",
   "\u092c\u094b\u0932\u093e\u092f\u091a\u0902 \u0905\u0938\u0947\u0932 \u0924\u0947\u0935\u094d\u0939\u093e \u092e\u0940 \u0907\u0925\u0947\u091a \u0906\u0939\u0947.",
   "\u092f\u0939 \u0938\u0941\u0928\u0915\u0930 \u0905\u091a\u094d\u091b\u093e \u0932\u0917\u093e!",
+  "\u0936\u094d\u0935\u093e\u0938 \u0906\u0923\u093f \u092e\u0928 \u091c\u094b\u0921\u0932\u0947\u0932\u0947 \u0906\u0939\u0947\u0924, \u090f\u0915 \u0936\u093e\u0902\u0924 \u0915\u0947\u0932\u0902 \u0915\u0940 \u0926\u0941\u0938\u0930\u0902\u0939\u0940 \u0936\u093e\u0902\u0924 \u0939\u094b\u0924\u0902.",
+  "\u0938\u0917\u0933\u0902 \u0938\u093e\u0930\u0916\u0902\u091a \u0924\u093e\u0924\u0921\u0940\u091a\u0902 \u0935\u093e\u091f\u0932\u0902 \u0915\u0940 \u092e\u0928 \u0920\u0930\u0935\u0942 \u0936\u0915\u0924 \u0928\u093e\u0939\u0940 \u0906\u0927\u0940 \u0915\u093e\u092f \u0915\u0930\u093e\u092f\u091a\u0902.",
   "\u0938\u0917\u0933\u094d\u092f\u093e\u0924 \u092e\u094b\u0920\u0902 \u0926\u0921\u092a\u0923 \u0915\u0936\u093e\u091a\u0902 \u0906\u0939\u0947?",
   "\u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u093e \u0926\u092c\u093e\u0935 \u0915\u093f\u0938 \u091a\u0940\u091c\u093c \u0915\u093e \u0939\u0948?",
+  "\u0938\u093e\u0901\u0938 \u0914\u0930 \u092e\u0928 \u091c\u0941\u0921\u093c\u0947 \u0939\u0941\u090f \u0939\u0948\u0902, \u090f\u0915 \u0915\u094b \u0936\u093e\u0902\u0924 \u0915\u0930\u0928\u0947 \u0938\u0947 \u0926\u0942\u0938\u0930\u093e \u092d\u0940 \u0936\u093e\u0902\u0924 \u0939\u094b\u0924\u093e \u0939\u0948\u0964",
+  "\u0938\u0941\u0928\u0915\u0930 \u092c\u0941\u0930\u093e \u0932\u0917\u093e \u0915\u093f \u0906\u092a \u0910\u0938\u093e \u092e\u0939\u0938\u0942\u0938 \u0915\u0930 \u0930\u0939\u0947 \u0939\u0948\u0902\u0964",
+  "\u0938\u094b\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u091c\u094b \u092d\u0940 \u092e\u0928 \u092e\u0947\u0902 \u0939\u0948 \u0932\u093f\u0916 \u0926\u0947\u0902\u0964",
+  "\u0938\u094d\u0935\u0924\u0903\u091a\u0940 \u0915\u093e\u0933\u091c\u0940 \u0918\u094d\u092f\u093e.",
+  "\u0939\u0947 \u0910\u0915\u0942\u0928 \u091b\u093e\u0928 \u0935\u093e\u091f\u0932\u0902!"
+ ],
+ "norm_values": [
+  [
+   "since the results came out",
+   "dur"
+  ],
+  [
+   "since I moved here",
+   "dur"
+  ],
+  [
+   "the placement test",
+   "exam"
+  ],
+  [
+   "computer networks",
+   "subject"
+  ],
+  [
+   "my semester exams",
+   "exam"
+  ],
+  [
+   "since last month",
+   "dur"
+  ],
+  [
+   "for a few days",
+   "dur"
+  ],
+  [
+   "the whole week",
+   "dur"
+  ],
+  [
+   "for two weeks",
+   "dur"
+  ],
+  [
+   "the unit test",
+   "exam"
+  ],
+  [
+   "all semester",
+   "dur"
+  ],
+  [
+   "my interview",
+   "exam"
+  ],
+  [
+   "organic chem",
+   "subject"
+  ],
+  [
+   "best friend",
+   "person"
+  ],
+  [
+   "electronics",
+   "subject"
+  ],
+  [
+   "this Friday",
+   "when"
+  ],
+  [
+   "a new city",
+   "place"
+  ],
+  [
+   "classmates",
+   "person"
+  ],
+  [
+   "for a week",
+   "dur"
+  ],
+  [
+   "girlfriend",
+   "person"
+  ],
+  [
+   "in 10 days",
+   "when"
+  ],
+  [
+   "practicals",
+   "exam"
+  ],
+  [
+   "the hostel",
+   "place"
+  ],
+  [
+   "Bangalore",
+   "place"
+  ],
+  [
+   "Hyderabad",
+   "place"
+  ],
+  [
+   "Siddharth",
+   "name"
+  ],
+  [
+   "boyfriend",
+   "person"
+  ],
+  [
+   "chemistry",
+   "subject"
+  ],
+  [
+   "economics",
+   "subject"
+  ],
+  [
+   "in 2 days",
+   "when"
+  ],
+  [
+   "in 3 days",
+   "when"
+  ],
+  [
+   "in a week",
+   "when"
+  ],
+  [
+   "internals",
+   "exam"
+  ],
+  [
+   "next week",
+   "when"
+  ],
+  [
+   "on Monday",
+   "when"
+  ],
+  [
+   "accounts",
+   "subject"
+  ],
+  [
+   "end-sems",
+   "exam"
+  ],
+  [
+   "for days",
+   "dur"
+  ],
+  [
+   "mid-sems",
+   "exam"
+  ],
+  [
+   "roommate",
+   "person"
+  ],
+  [
+   "tomorrow",
+   "when"
+  ],
+  [
+   "English",
+   "subject"
+  ],
+  [
+   "biology",
+   "subject"
+  ],
+  [
+   "brother",
+   "person"
+  ],
+  [
+   "friends",
+   "person"
+  ],
+  [
+   "history",
+   "subject"
+  ],
+  [
+   "parents",
+   "person"
+  ],
+  [
+   "physics",
+   "subject"
+  ],
+  [
+   "teacher",
+   "person"
+  ],
+  [
+   "Ananya",
+   "name"
+  ],
+  [
+   "Ishaan",
+   "name"
+  ],
+  [
+   "Mumbai",
+   "place"
+  ],
+  [
+   "Python",
+   "subject"
+  ],
+  [
+   "Vihaan",
+   "name"
+  ],
+  [
+   "boards",
+   "exam"
+  ],
+  [
+   "coding",
+   "subject"
+  ],
+  [
+   "cousin",
+   "person"
+  ],
+  [
+   "finals",
+   "exam"
+  ],
+  [
+   "lately",
+   "dur"
+  ],
+  [
+   "sister",
+   "person"
+  ],
+  [
+   "the PG",
+   "place"
+  ],
+  [
+   "Aarav",
+   "name"
+  ],
+  [
+   "Aditi",
+   "name"
+  ],
+  [
+   "Arjun",
+   "name"
+  ],
+  [
+   "Delhi",
+   "place"
+  ],
+  [
+   "Gauri",
+   "name"
+  ],
+  [
+   "Kabir",
+   "name"
+  ],
+  [
+   "Meera",
+   "name"
+  ],
+  [
+   "Pooja",
+   "name"
+  ],
+  [
+   "Rohan",
+   "name"
+  ],
+  [
+   "Sneha",
+   "name"
+  ],
+  [
+   "Tanvi",
+   "name"
+  ],
+  [
+   "maths",
+   "subject"
+  ],
+  [
+   "stats",
+   "subject"
+  ],
+  [
+   "DBMS",
+   "subject"
+  ],
+  [
+   "Diya",
+   "name"
+  ],
+  [
+   "Java",
+   "subject"
+  ],
+  [
+   "NEET",
+   "exam"
+  ],
+  [
+   "Neha",
+   "name"
+  ],
+  [
+   "Pune",
+   "place"
+  ],
+  [
+   "Riya",
+   "name"
+  ],
+  [
+   "Sara",
+   "name"
+  ],
+  [
+   "Yash",
+   "name"
+  ],
+  [
+   "viva",
+   "exam"
+  ],
+  [
+   "CAT",
+   "exam"
+  ],
+  [
+   "DSA",
+   "subject"
+  ],
+  [
+   "JEE",
+   "exam"
+  ],
+  [
+   "dad",
+   "person"
+  ],
+  [
+   "mom",
+   "person"
+  ],
+  [
+   "OS",
+   "subject"
+  ],
+  [
+   "Om",
+   "name"
+  ],
+  [
+   "2",
+   "hours"
+  ],
+  [
+   "3",
+   "hours"
+  ],
+  [
+   "4",
+   "hours"
+  ],
+  [
+   "5",
+   "hours"
+  ]
+ ],
+ "vetted_sentences": [
+  "25 minute padho, {hours} minute break, phir repeat.",
+  "25 \u092e\u093f\u0928\u091f \u092a\u0922\u093c\u0947\u0902, {hours} \u092e\u093f\u0928\u091f \u0906\u0930\u093e\u092e, \u092b\u093f\u0930 \u0926\u094b\u0939\u0930\u093e\u090f\u0901\u0964",
+  "25 \u092e\u093f\u0928\u093f\u091f\u0902 \u0905\u092d\u094d\u092f\u093e\u0938, {hours} \u092e\u093f\u0928\u093f\u091f\u0902 \u0935\u093f\u0936\u094d\u0930\u093e\u0902\u0924\u0940, \u092a\u0930\u0924 \u0924\u0938\u0902\u091a.",
+  "A bad mark hurts, and it's information, not a verdict on you.",
+  "A breakup is a real loss, so it's normal to feel grief, anger and relief all mixed up.",
+  "A club, a study group or an online community around something you like can be an easier way in.",
+  "A huge syllabus and a short clock is a horrible combo.",
+  "A panic attack is a surge of adrenaline; it usually peaks within ten minutes and then settles on its own.",
+  "A presentation {when} is a real thing to be nervous about.",
+  "A racing heart and a tight chest is a lot to sit with.",
+  "A racing mind at night is so common, and so annoying.",
+  "A regular call home at a set time can give the week some shape.",
+  "Aaj ka sabse zaroori kaam kya hai?",
+  "Aaj kaisa chal raha hai?",
+  "Aaram bhi kaam ka hissa hai, inaam nahi.",
+  "Abhi kisi se baat karo, Tele-MANAS (14416, free and 24/7), ya koi bharose wala.",
+  "Abhi sabse unclear kya lag raha hai?",
+  "Abhi tak kya cover hua hai?",
+  "Achha kiya jo bataya.",
+  "Achha laga tum aaye.",
+  "Achhe pal notice karna dimaag ko yaad rakhne mein help karta hai.",
+  "Agar aur bhaari lage toh Tele-MANAS (14416, free and 24/7) se baat kar sakte ho.",
+  "Aisa bartaav unke baare mein zyada batata hai, tumhare baare mein nahi.",
+  "Aisa lagna bahut thaka deta hai.",
+  "Akelapan bahut chubhta hai, aur iska matlab yeh nahi ki tum mein kuch galat hai.",
+  "Akelapan logon ki ginti se zyada kisi ke samajhne ki kami hai.",
+  "An overthinking brain is usually a brain trying to keep you safe, just too hard.",
+  "Andar ki aawaz har galti yaad rakhti hai aur har jeet bhool jaati hai.",
+  "Anger often sits on top of other feelings, like hurt or feeling unheard.",
+  "Anger usually sits on top of something else, like feeling disrespected, hurt or ignored.",
+  "Anxiety body ka alarm hai jo bina aag ke baj raha hai, isliye sab urgent lagta hai.",
+  "Anxiety can make everything feel urgent and loud.",
+  "Anxiety is your body's alarm system firing when there's no real fire, so it feels urgent even when nothing is happening right now.",
+  "Anything you want to talk through while you have the headspace?",
+  "Anytime.",
+  "Apna khayal rakhna.",
+  "Apne aas paas paanch cheezein batao jo dikh rahi hain?",
+  "Apno se jhagda zyada chubhta hai kyunki unki raay humare liye maayne rakhti hai.",
+  "Apno se ladai sabse zyada lagti hai.",
+  "Are you safe at the moment?",
+  "Ask yourself whether the thought is a problem you can act on today, or a what-if.",
+  "Bahut afsos hua sun ke.",
+  "Be gentle with yourself today.",
+  "Before reacting, try stepping away and taking five slow breaths so the first wave can pass.",
+  "Being around people and still feeling alone is its own kind of hard.",
+  "Being compared hurts, even when they think they're helping.",
+  "Being hurt by someone close stings more than anything a stranger could say.",
+  "Being mocked by people you see every day is exhausting.",
+  "Being scared of judgement makes every room feel bigger.",
+  "Being stressed {dur} would wear anyone down.",
+  "Being that frustrated with your {person} is hard, especially with someone close.",
+  "Being treated that way says much more about them than about you.",
+  "Bilkul.",
+  "Bistar pe jaagte rehne se dimaag bed ko jaagne aur frustration se jodne lagta hai.",
+  "Bolne se pehle ki ghabrahat body ka tayyar hona hai, shuru karte hi yeh madad karti hai.",
+  "Bolne se pehle nervous hona bahut common hai.",
+  "Breakup ek asli loss hai, isliye dukh, gussa aur confusion sab saath mein aana normal hai.",
+  "Breakup sach mein bahut dard deta hai.",
+  "Breakups hurt in a really physical way.",
+  "Breathe in through your nose for {hours}.",
+  "Breathe out slowly like you're blowing through a straw, longer than you breathe in.",
+  "Breathing, negative thoughts ko challenge karna, planning, sabme help kar sakta hoon.",
+  "Building small routines in a new place slowly makes it feel more like yours.",
+  "Bullying works by making you feel alone, which is why telling even one person can change things.",
+  "Burnout is what happens when you've been running on effort for too long without enough recovery in between.",
+  "Burnout is your body saying the tank has been empty for a while.",
+  "Burnout tab hota hai jab bahut der tak bina recovery ke bas mehnat chalti rehti hai.",
+  "Bye!",
+  "Can you tell me a bit about what's been happening?",
+  "Can you tell me five things you can see around you?",
+  "Career confusion is really common at this stage, partly because you're being asked to choose before you've tried much.",
+  "Chalo pehle saans dheemi karte hain: {hours} tak andar, {hours} tak roko, {hours} tak bahar.",
+  "Chhota block shuru karna aasaan hai.",
+  "Come back anytime.",
+  "Come back whenever you want.",
+  "Comparing yourself to others is something almost everyone does, especially online.",
+  "Comparing yourself to others means comparing your inside to their highlights.",
+  "Conflict with someone close hurts more because you care about how they see you.",
+  "Connection can start small: one message to one person, even just 'hey, thinking of you'.",
+  "Could you walk around for two minutes and come back?",
+  "Crying without knowing why is often a sign you've been holding a lot.",
+  "Dheere se saans bahar chhodo, jaise straw se phoonk rahe ho, andar se lamba.",
+  "Do you have people around you right now?",
+  "Do you have someone to lean on right now?",
+  "Do you think something else is underneath it?",
+  "Do you want to fix it, or do you need some space first?",
+  "Dukh lehron mein aata hai, aur kisi din zyada dard hona galat nahi hai.",
+  "Ek cheez batao jo tumhe apne baare mein achhi lagti hai?",
+  "Ek chhota kaam karo jo pehle achha lagta tha, jaise thodi walk ya pasand ka gaana.",
+  "Ek exam tumhe define nahi karta.",
+  "Ek hi loop mein ghoomna bahut thaka deta hai.",
+  "Ek kaam karo: jo worry hai usko naam do, phir socho sabse likely kya hoga, sabse bura nahi.",
+  "Ek saath itna sab uthana bahut bhaari hai.",
+  "Empty is such a hard feeling to explain.",
+  "Even a little calmer counts.",
+  "Even ten minutes outside or away from screens can take the edge off.",
+  "Exam ka pressure poore syllabus ko ek bada pahaad bana deta hai, isliye shuru karna mushkil lagta hai.",
+  "Exam pressure makes the whole syllabus feel like one huge block, which is why it's hard to start.",
+  "Exams can feel like everything rides on them, but one test doesn't define you.",
+  "Fair enough.",
+  "Family pressure usually comes from their worry and hopes, but it can still feel like you're being judged.",
+  "Feeling hopeless {dur} is exhausting, and you shouldn't have to carry it alone.",
+  "Feeling left out {dur} would get to anyone.",
+  "Feeling like that {dur} would wear anyone down.",
+  "Feeling lonely hurts, and it doesn't mean something is wrong with you.",
+  "Feeling lonely is a signal for connection, the way hunger is a signal for food.",
+  "Feeling low {dur} makes everything heavier.",
+  "Fights with people we care about hit hard.",
+  "Future worries feel huge because they're so open-ended.",
+  "Getting some daylight and a little movement can lift the fog a bit.",
+  "Ghabrahat sach mein body mein feel hoti hai, tum overreact nahi kar rahe.",
+  "Ghar ka pressure aksar unki fikr se aata hai, par phir bhi bhaari lagta hai.",
+  "Ghar ka pressure bhaari hota hai, kyunki unki raay matter karti hai.",
+  "Ghar ki yaad aana dikhata hai ki woh tumhare liye kitna khaas hai.",
+  "Ghar ki yaad aana naye maahaul mein bilkul normal hai, aur dheere dheere kam hota hai.",
+  "Ghar pe ek fixed time pe call rakho, hafte ko ek shape milti hai.",
+  "Give the loop a name, like 'the replay', so it's easier to notice when it starts.",
+  "Go ahead, vent as much as you need.",
+  "Go easy on yourself this week: sleep, food, and people who make you feel okay.",
+  "Good to see you here.",
+  "Good.",
+  "Goodnight.",
+  "Great.",
+  "Grief doesn't follow a schedule, and there's no right way to feel it.",
+  "Grief doesn't follow a schedule; it comes in waves, and a hard day doesn't mean you're going backwards.",
+  "Gussa aksar kisi aur feeling ke upar hota hai, jaise hurt hona ya ignore hona.",
+  "Has something happened, or has it been building up?",
+  "Have you found anyone there you get along with?",
+  "Hello!",
+  "Hello, {name}!",
+  "Hey!",
+  "Hey, I'm glad you stopped by.",
+  "Hey, {name}!",
+  "Hey, {name}, I'm glad you stopped by.",
+  "Hi, {name}.",
+  "Hi.",
+  "Hold for {hours}.",
+  "Hold something cold if you can, and let your shoulders drop.",
+  "Holding on to the good days helps on the harder ones.",
+  "Homesickness is your mind missing what felt familiar and safe, and it's strongest in the first few weeks.",
+  "Hopelessness is a heavy feeling, and it can narrow what you can see; that's why talking to someone helps.",
+  "How are you doing, really?",
+  "How are you feeling right now, honestly?",
+  "How are you holding up today?",
+  "How are you sleeping with all this?",
+  "How do you feel now?",
+  "How long has it felt this heavy?",
+  "How long has this been going on?",
+  "How you feel about your body often changes with your mood, even when your body hasn't changed.",
+  "How's today been treating you?",
+  "I can listen, guide you through breathing or grounding, help you challenge negative thoughts with CBT, and run quick self-checks.",
+  "I hope you get some rest.",
+  "I'm an AI companion, not a person or a therapist, but I'm here to listen and help with things like breathing, reframing thoughts and planning.",
+  "I'm an AI, not a therapist.",
+  "I'm glad it helped.",
+  "I'm glad.",
+  "I'm here and listening.",
+  "I'm here for you.",
+  "I'm here if you change your mind.",
+  "I'm here whenever you need me.",
+  "I'm here whenever you need to talk.",
+  "I'm here.",
+  "I'm listening, take all the time you need.",
+  "I'm not the right place for that one; I'm here for your wellbeing.",
+  "I'm really glad you told me.",
+  "I'm really sorry you're feeling this way.",
+  "I'm so sorry.",
+  "If it gets heavier, Tele-MANAS (14416, free and 24/7) is there to talk.",
+  "If you catch the thought 'I'm going to fail', ask what evidence you actually have.",
+  "If you've been awake for 20 minutes, get up and do something calm until you feel sleepy.",
+  "In for {hours}, hold for 7, out for 8, like you're blowing through a straw.",
+  "Is anything stressing you out right now?",
+  "Is it about something that already happened, or something coming up?",
+  "Is it harder to fall asleep, or to stay asleep?",
+  "Is it one thing, or everything at once?",
+  "Is it work, studies, people, or all of it?",
+  "Is stage pe career ko lekar confusion bahut common hai, aur har decision hamesha ke liye nahi hota.",
+  "Is there an adult or mentor you trust there?",
+  "Is there anyone in the family who gets you?",
+  "Is there one person you could message today?",
+  "Is there someone you can talk to about this?",
+  "Iss hafte khud pe narmi rakho: neend, khana, aur achhe log.",
+  "It can help to give the worry a set time later today, so it doesn't run the whole day.",
+  "It can help to pick a calm moment and say how it feels, not what they're doing wrong.",
+  "It helps to shrink the list: one thing that has to happen today, and one thing that can wait.",
+  "It sounds like something really got to you, and anger is a valid feeling.",
+  "It sounds like you're being really hard on yourself.",
+  "It would really help to tell one person you trust how bad it's been.",
+  "It's okay to not be okay.",
+  "It's okay to take some space before you talk, so it doesn't turn into round two.",
+  "It's painful when your {person} doesn't get where you're coming from.",
+  "Jab baat karni ho main yahin hoon.",
+  "Jab bahut thakaan ho, dimaag kehta hai ki sab hamesha aisa hi rahega, par feelings badalti hain.",
+  "Jab mann ho wapas aana.",
+  "Jab ready ho, 'mujhe bura laga jab...' bolna 'tum hamesha...' se better kaam karta hai.",
+  "Jab sab kuch ek jaisa urgent lage, dimaag tay nahi kar paata ki pehle kya karna hai.",
+  "Jab sab urgent lage toh kuch bhi possible nahi lagta.",
+  "Just breathe out slowly, longer than you breathe in.",
+  "Kab se ho raha hai yeh?",
+  "Kabhi bhi.",
+  "Kandhe dheele karo aur teen lambi saans lo.",
+  "Kaunsa kaam baar baar taal rahe ho?",
+  "Kaunsi baat baar baar aa rahi hai?",
+  "Kaunsi baat baar baar dimaag mein aa rahi hai?",
+  "Khaali sa lagna samjhaana bahut mushkil hota hai.",
+  "Khud ke baare mein aisa feel karna bahut dard deta hai.",
+  "Kisi apne ko khona sabse mushkil cheezon mein se hai.",
+  "Kisi bharose wale se aaj baat kar sakte ho?",
+  "Kisi shaant time pe batao ki tumhe kaisa lagta hai, yeh nahi ki woh kya galat kar rahe hain.",
+  "Kisi {person} ya bharose wale ko batana bahut help karta hai.",
+  "Knowing what to do and still not doing it is so frustrating.",
+  "Kuch hua hai ya dheere dheere build up hua hai?",
+  "Kya achha chal raha hai?",
+  "Kya chal raha hai?",
+  "Kya hua hai, thoda batao?",
+  "Kya hua tum dono ke beech?",
+  "Kya hua?",
+  "Kya koi ek insaan hai jisko aaj message kar sakte ho?",
+  "Kya main breathing mein guide karun?",
+  "Kya tum abhi safe ho?",
+  "Kya tum apne {person} se aise baat karoge jaise abhi khud se kar rahe ho?",
+  "Lagta hai kisi baat ne bahut hurt kiya hai, gussa aana valid hai.",
+  "Lagta hai tum khud pe bahut sakht ho rahe ho.",
+  "Let yourself feel it in waves; you don't have to be okay quickly.",
+  "Let's do that four times.",
+  "Let's slow your body down first: in for {hours}, hold for {hours}, out for {hours}, hold for {hours}.",
+  "Let's try something different: name the worry in one sentence, and we'll look at it together.",
+  "List chhoti karte hain: ek kaam jo aaj zaroori hai, aur ek jo ruk sakta hai.",
+  "Loneliness is less about how many people are around and more about feeling understood by someone.",
+  "Losing someone you love is one of the hardest things there is.",
+  "Love that.",
+  "Low days can make everything look grey, including things that normally help, and that's part of the feeling, not the truth about your life.",
+  "Lying awake trying to sleep often trains your brain to link the bed with being awake and frustrated.",
+  "Main ek AI hoon, therapist nahi, par sunne ke liye yahin hoon.",
+  "Main sun raha hoon, aaram se batao.",
+  "Make the first step tiny: open the notes and read one page, that's it.",
+  "Mann mein kya chal raha hai?",
+  "Mann mein kya hai?",
+  "Maybe start with today: what was the hardest moment?",
+  "Missing home is a sign of how much it means to you.",
+  "Missing them is normal, even if it was the right call.",
+  "Missing them this much is a sign of how much they mattered to you.",
+  "Most arguments are about feeling unheard more than about the actual topic.",
+  "Most paths aren't a single fixed decision; they're a series of small experiments you can adjust.",
+  "Most people are thinking about themselves far more than about you.",
+  "Moving to {place} is a big change, even when it was your choice.",
+  "Moving your body, even a fast walk, can burn off some of that heat.",
+  "Muting their profile for a while is self-care, not drama.",
+  "Namaste, {name}.",
+  "Namaste.",
+  "Neend aane mein dikkat hai ya beech mein aankh khulti hai?",
+  "Neend na aana bahut thaka deta hai.",
+  "Nervousness before speaking is your body getting ready to perform, the same energy that helps once you start.",
+  "Nice!",
+  "No advice unless you want it.",
+  "No pressure to have the right words.",
+  "No problem.",
+  "No rush.",
+  "Not being able to focus is usually stress, not laziness.",
+  "Not being able to sleep is exhausting, and the frustration keeps you awake even longer.",
+  "Not having it all figured out is far more common than it looks from the outside.",
+  "Not sleeping properly {dur} would wear anyone down.",
+  "Notice anything change?",
+  "Noticing good moments helps your brain remember them.",
+  "Now feel your feet on the floor and name four things you can touch.",
+  "Now four things you can touch, and notice how they feel.",
+  "Of course.",
+  "Okay, let's go slowly.",
+  "Okay, {when} is tight, but it's not nothing.",
+  "Okay.",
+  "One CBT trick: name the worry, then ask what the most likely outcome is, not the worst one.",
+  "One small step that helps: do one tiny thing that used to feel good, like a short walk or a song you love.",
+  "Online bodies are edited and filtered; comparing to them is an unfair fight.",
+  "Online photos edited hoti hain, unse compare karna unfair hai.",
+  "Only {hours} hours makes everything feel harder the next day.",
+  "Out through your mouth for {hours}.",
+  "Overthinking feels like problem-solving, but it usually replays the same question without new information.",
+  "Overthinking problem solve karne jaisa lagta hai, par asal mein wahi sawaal baar baar ghoomta hai.",
+  "Panic attack adrenaline ki wave hai, dus minute mein peak karke apne aap utar jaati hai.",
+  "Panic attacks are awful, and you're doing the right thing by reaching out.",
+  "Panic feels terrifying, but it passes, and it can't hurt you.",
+  "Pehla step bahut chhota rakho: bas notes kholo aur ek page padho.",
+  "People notice our nerves far less than we think; this is so common it has a name, the spotlight effect.",
+  "Pick the three topics most likely to come up and do those first.",
+  "Please reach out right now to Tele-MANAS (14416, free and 24/7) or a person you trust.",
+  "Please talk to someone right now, Tele-MANAS (14416, free and 24/7), or someone you trust.",
+  "Poora career nahi, bas agla step socho: ek skill, ek application.",
+  "Practise just the first 30 seconds out loud a few times; starting is usually the hardest part.",
+  "Press your feet into the floor and name three things you can see.",
+  "Procrastination aksar feeling ki wajah se hota hai, aalas nahi.",
+  "Procrastination is usually about a feeling, not laziness.",
+  "Procrastination is usually about avoiding an uncomfortable feeling, not about being lazy.",
+  "Put the phone in another room for one 25 minute block.",
+  "Putting it off usually comes from feeling overwhelmed, not lazy.",
+  "Raat ko dimaag ka tez chalna bahut common hai.",
+  "React karne se pehle thoda door jao aur paanch lambi saans lo.",
+  "Rejections sting, and they say much less about you than it feels like.",
+  "Replaying things rarely gives new answers, it just keeps you stuck.",
+  "Rest counts as part of the work, not a reward for finishing it.",
+  "Rest isn't a reward for finishing everything; it's what lets you keep going at all.",
+  "Rough days like that take it out of you.",
+  "Running on empty {dur} is a lot.",
+  "Saans aur dimaag jude hue hain, ek ko shaant karo toh doosra bhi thoda shaant hota hai.",
+  "Sab kuch abhi se figure out na hona bahut normal hai.",
+  "Sabse bada pressure kis cheez ka hai?",
+  "Sabse zyada energy kis cheez mein ja rahi hai?",
+  "Sabse zyada kis baat ka dar hai?",
+  "Sabse zyada kya miss karte ho?",
+  "Sach batao, abhi kaisa feel ho raha hai?",
+  "Sadness usually eases a little when it's shared or when your body moves, even slightly.",
+  "Same loop over and over is draining.",
+  "Screens and late-night worry both keep your brain in alert mode, which pushes sleep further away.",
+  "Screens off 30 minutes before bed and a cool, dark room make a real difference.",
+  "Screenshots of anything online can help if you decide to report it.",
+  "Shuruaat chhoti ho sakti hai, kisi ek ko ek message.",
+  "Sirf pehle 30 second ko {hours}-{hours} baar bol ke practice karo, shuru karna hi sabse mushkil hota hai.",
+  "Sit back, drop your shoulders.",
+  "Sleep is part of studying; your brain stores what you learned overnight.",
+  "Small routines, like the same cafe or a walk, help a new place feel like yours.",
+  "Small steps count, and reaching out is a strength.",
+  "Social media pe edited bodies dikhti hain, isliye normal body galat lagne lagti hai.",
+  "Social media shows a narrow, edited version of bodies, which makes normal bodies feel wrong.",
+  "Sometimes moving helps more than breathing.",
+  "Sone se pehle jo bhi dimaag mein hai likh do, taaki dimaag ko lage ki save ho gaya.",
+  "Speaking of which, how are you feeling today?",
+  "Start anywhere, even with the smallest part.",
+  "Starting is the hardest part; once you begin, the task often feels smaller than it did.",
+  "Stress piles up when everything feels equally urgent, because your brain can't tell which fire to put out first.",
+  "Sun ke bura laga ki tum aisa feel kar rahe ho.",
+  "Taalna aksar ek uncomfortable feeling se bachna hai, aalas nahi.",
+  "Take care of yourself.",
+  "Take care.",
+  "Take your time.",
+  "Talking about them, or writing to them, can help.",
+  "Talking to one senior who's a year ahead can make the path a lot less foggy.",
+  "Teen cheezein likho jo tumne haal mein achhi ki, chahe chhoti hon.",
+  "Teen sabse important topics pehle karo.",
+  "Telling a {person}, mentor or someone you trust can make a real difference; you don't have to handle it alone.",
+  "That inner critic sounds loud today.",
+  "That kind of pressure from home is heavy, because you care what they think.",
+  "That kind of tired doesn't go away with one good night's sleep.",
+  "That nervous feeling before speaking is really common, even if it feels like only you have it.",
+  "That on-edge feeling is exhausting.",
+  "That pressure is real.",
+  "That sounds incredibly painful, and you matter more than this feeling is telling you.",
+  "That sounds like a lot to carry at once.",
+  "That sounds really heavy, and I'm glad you said it out loud.",
+  "That's a heavy load, and it makes sense you're feeling it.",
+  "That's a painful way to feel about yourself, and a lot of people carry it quietly.",
+  "That's completely fine.",
+  "That's it, you're doing it.",
+  "That's not okay, and it's not your fault.",
+  "That's okay, it doesn't always work the first time.",
+  "That's okay, panic makes focusing hard.",
+  "That's okay.",
+  "That's outside what I can help with here, I'm just for how you're doing.",
+  "That's really good to hear!",
+  "That's worth pausing on for a second.",
+  "The inner critic tends to remember every mistake and forget every win, so it's not a fair judge.",
+  "The racing heart and dizziness come from fast breathing, not from anything dangerous happening to you.",
+  "The {hours}-7-8 breath can help: in for {hours}, hold for 7, out for 8.",
+  "Theek hone ki jaldi mat karo, yeh lehron mein aata hai.",
+  "Their expectations are about their worries; your worth isn't decided by them.",
+  "Then three sounds you can hear.",
+  "There's no wrong place to begin.",
+  "This is a safe space, and nothing you type leaves your device.",
+  "Thought ko ek baar likh do, phir khud se bolo ki save ho gaya, baad mein dekhenge.",
+  "Three rounds.",
+  "Trouble with someone close really gets under your skin.",
+  "Try 25 minutes of focus and a {hours} minute break, and repeat; it's easier to start a short block.",
+  "Try a quick reset: drop your shoulders, unclench your jaw, and take three slow breaths.",
+  "Try a worry dump: write down everything on your mind before bed so your brain knows it's saved.",
+  "Try finding one thing you can drop or delay this week, even a small one.",
+  "Try not to judge the feeling; just notice it's here, and that feelings shift.",
+  "Try noticing one thing your body does for you today, not how it looks.",
+  "Try one small step: one question in class, or one hello to someone new.",
+  "Try putting a hand on your chest and making your out-breath longer than your in-breath.",
+  "Try shrinking it to the next step, not the whole career: one skill, one application, one conversation.",
+  "Try writing down three things you've done well recently, however small.",
+  "Try writing the thought down once, then telling yourself it's saved and you can come back to it.",
+  "Try {hours}-{hours}-{hours}-{hours}-1: five things you can see, four you can touch, three you can hear.",
+  "Tum chahte ho woh kya samjhein?",
+  "Tum safe ho abhi, yeh wave upar jaake neeche aayegi.",
+  "Tum zaroori ho, yeh feeling jo keh rahi hai usse zyada.",
+  "Udaas din mein sab kuch feeka lagta hai, aur yeh feeling ka hissa hai, poori sachchai nahi.",
+  "Unfollowing {subject} that make you feel worse is allowed.",
+  "Waise, aaj kaisa feel ho raha hai?",
+  "Waiting on results is its own kind of stressful.",
+  "Want me to count the breaths with you?",
+  "Want me to guide you through a slow breath?",
+  "Want to look at what was worrying you, now that your body has settled a bit?",
+  "Want to try a slow breathing pattern right now?",
+  "We can just talk instead.",
+  "What do you miss most?",
+  "What does your body feel like right now?",
+  "What feeling shows up when you think about starting?",
+  "What feels most useful right now?",
+  "What happened between you two?",
+  "What happened?",
+  "What have you covered so far?",
+  "What made the difference?",
+  "What part feels most uncertain right now?",
+  "What usually happens in your head right before you speak?",
+  "What were they like?",
+  "What would you like to talk about?",
+  "What would you want them to understand?",
+  "What's been going well?",
+  "What's been on your mind?",
+  "What's been taking the most out of you?",
+  "What's going on?",
+  "What's on your mind?",
+  "What's one small thing you could try today?",
+  "What's one thing that really has to happen today?",
+  "What's one thing you genuinely like about yourself?",
+  "What's one thing you've actually enjoyed working on?",
+  "What's something you enjoy that others might too?",
+  "What's the biggest source of pressure right now?",
+  "What's the part you're most worried about?",
+  "What's the task you keep avoiding?",
+  "What's the thought that keeps coming back?",
+  "What's the worry that keeps coming back?",
+  "What's usually on your mind when you're lying there?",
+  "When did it start today?",
+  "When did you last have a day that was actually restful?",
+  "When does this feeling get loudest?",
+  "When everything feels urgent, nothing feels doable.",
+  "When things are off with your {person}, it can colour the whole day.",
+  "When things stop feeling fun, it's worth paying attention to.",
+  "When you say that, I want to check in properly: are you thinking about hurting yourself?",
+  "When you're exhausted, your mind tends to predict that things will always feel this way, even though feelings do shift.",
+  "When you're ready, 'I' statements can help: 'I felt hurt when...' instead of 'You always...'.",
+  "When your body is on alert like that, it's hard to think straight.",
+  "Where do you think that voice comes from?",
+  "Which part of {subject} is scaring you most?",
+  "Which subject is worrying you most?",
+  "Who's someone you could talk to today?",
+  "Woh kaise the?",
+  "Worry has a way of filling every quiet moment.",
+  "Worry tends to grow when it's left vague, and shrinks a little once you look at it directly.",
+  "Would it help more to talk it through?",
+  "Would something calming help instead?",
+  "Would you talk to a close friend the way you're talking to yourself right now?",
+  "Write down what you've enjoyed so far, even small bits; it's useful data.",
+  "Write everything down so your brain doesn't have to hold it all, then pick the smallest task first.",
+  "Writing things down frees up the part of your mind that's working hard just to remember it all.",
+  "Yeh bahut bhaari lag raha hai, achha kiya jo bataya.",
+  "Yeh ek safe space hai.",
+  "Yeh feeling kab sabse zyada hoti hai?",
+  "Yeh mere scope ke bahar hai, main bas tumhari wellbeing ke liye hoon.",
+  "Yeh pressure sach mein hota hai.",
+  "Yeh sun ke achha laga!",
+  "Yeh thakan ek raat ki neend se nahi jaati.",
+  "Yeh theek nahi hai, aur tumhari galti nahi hai.",
+  "You can respect their concern and still have your own view of your path.",
+  "You don't have to go through this alone.",
+  "You're not overreacting; anxiety really does feel physical.",
+  "You're safe right now, and this wave will peak and fall.",
+  "You're seeing other people's highlights, not their whole story.",
+  "Your body needs a few minutes for the anger chemicals to settle before a calm conversation is possible.",
+  "Your brain remembers more from short focused sessions with breaks than from long panicked ones.",
+  "Your breathing and your thoughts are linked, so calming one usually helps the other.",
+  "Your breathing will follow.",
+  "Your mind is jumping to the worst case, which is what anxious brains do.",
+  "Your mind keeps looping because it hasn't been told the thought is safely stored somewhere.",
+  "Your mind keeps returning to them because it's used to them being part of your day.",
+  "{exam} feels like it decides everything, but one paper is one part of a much longer story.",
+  "{hours}-7-8 saans try karo: {hours} andar, 7 roko, 8 bahar.",
+  "{hours}-7-8 \u0938\u093e\u0901\u0938 \u092d\u0940 \u092e\u0926\u0926 \u0915\u0930\u0924\u0940 \u0939\u0948: {hours} \u0905\u0902\u0926\u0930, 7 \u0930\u094b\u0915\u0947\u0902, 8 \u092c\u093e\u0939\u0930\u0964",
+  "{subject} can feel like a wall when you're stressed.",
+  "{subject} mein sabse mushkil kya lag raha hai?",
+  "\u0905\u0902\u0925\u0930\u0941\u0923\u093e\u0935\u0930 \u091c\u093e\u0917\u0902 \u0930\u093e\u0939\u093f\u0932\u094d\u092f\u093e\u0928\u0947 \u092e\u0928 \u0905\u0902\u0925\u0930\u0941\u0923\u093e\u0932\u093e \u0905\u0938\u094d\u0935\u0938\u094d\u0925\u0924\u0947\u0936\u0940 \u091c\u094b\u0921\u0942 \u0932\u093e\u0917\u0924\u0902.",
+  "\u0905\u0915\u0947\u0932\u093e\u092a\u0928 \u092c\u0939\u0941\u0924 \u091a\u0941\u092d\u0924\u093e \u0939\u0948, \u0914\u0930 \u0907\u0938\u0915\u093e \u092e\u0924\u0932\u092c \u092f\u0939 \u0928\u0939\u0940\u0902 \u0915\u093f \u0906\u092a\u092e\u0947\u0902 \u0915\u0941\u091b \u0917\u0932\u0924 \u0939\u0948\u0964",
+  "\u0905\u0915\u0947\u0932\u093e\u092a\u0928 \u0932\u094b\u0917\u094b\u0902 \u0915\u0940 \u0917\u093f\u0928\u0924\u0940 \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0915\u093f\u0938\u0940 \u0915\u0947 \u0938\u092e\u091d\u0928\u0947 \u0915\u0940 \u0915\u092e\u0940 \u0939\u0948\u0964",
+  "\u0905\u091a\u094d\u091b\u093e \u0932\u0917\u093e \u0915\u093f \u0906\u092a \u0906\u090f\u0964",
+  "\u0905\u092a\u0928\u093e \u0916\u094d\u092f\u093e\u0932 \u0930\u0916\u0947\u0902\u0964",
+  "\u0905\u092d\u0940 \u0924\u0915 \u0915\u094d\u092f\u093e \u092a\u0922\u093c \u0932\u093f\u092f\u093e \u0939\u0948?",
+  "\u0905\u092d\u0940 \u0938\u091a \u092e\u0947\u0902 \u0915\u0948\u0938\u093e \u092e\u0939\u0938\u0942\u0938 \u0939\u094b \u0930\u0939\u093e \u0939\u0948?",
+  "\u0906\u091c \u090f\u0916\u093e\u0926\u094d\u092f\u093e \u0935\u094d\u092f\u0915\u094d\u0924\u0940\u0932\u093e \u092e\u0947\u0938\u0947\u091c \u0915\u0930\u0942 \u0936\u0915\u093e\u0932 \u0915\u093e?",
+  "\u0906\u091c \u0928\u0915\u094d\u0915\u0940 \u0915\u0930\u093e\u092f\u091a\u0902 \u090f\u0915 \u0915\u093e\u092e \u0906\u0923\u093f \u0925\u093e\u0902\u092c\u0942 \u0936\u0915\u0923\u093e\u0930\u0902 \u090f\u0915 \u0915\u093e\u092e \u0920\u0930\u0935\u0942\u092f\u093e.",
+  "\u0906\u0924\u094d\u0924\u093e \u0916\u0930\u0902 \u0938\u093e\u0902\u0917\u093e, \u0915\u0938\u0902 \u0935\u093e\u091f\u0924\u0902\u092f?",
+  "\u0906\u0924\u094d\u0924\u093e\u092a\u0930\u094d\u092f\u0902\u0924 \u0915\u093e\u092f \u091d\u093e\u0932\u0902\u092f?",
+  "\u0906\u0927\u0940 \u0906\u0935\u0921\u0923\u093e\u0930\u0940 \u090f\u0916\u093e\u0926\u0940 \u091b\u094b\u091f\u0940 \u0917\u094b\u0937\u094d\u091f \u0915\u0930\u0942\u0928 \u092a\u0939\u093e.",
+  "\u0906\u0927\u0940 \u0936\u094d\u0935\u093e\u0938 \u0939\u0933\u0942 \u0915\u0930\u0942\u092f\u093e: {hours} \u092a\u0930\u094d\u092f\u0902\u0924 \u0906\u0924, {hours} \u0925\u093e\u0902\u092c\u093e, {hours} \u092a\u0930\u094d\u092f\u0902\u0924 \u092c\u093e\u0939\u0947\u0930.",
+  "\u0909\u0926\u093e\u0938 \u0926\u093f\u0928\u094b\u0902 \u092e\u0947\u0902 \u0938\u092c \u0915\u0941\u091b \u092b\u0940\u0915\u093e \u0932\u0917\u0924\u093e \u0939\u0948, \u0914\u0930 \u092f\u0939 \u092d\u093e\u0935\u0928\u093e \u0915\u093e \u0939\u093f\u0938\u094d\u0938\u093e \u0939\u0948, \u092a\u0942\u0930\u093e \u0938\u091a \u0928\u0939\u0940\u0902\u0964",
+  "\u0909\u0926\u093e\u0938 \u0926\u093f\u0935\u0936\u0940 \u0938\u0917\u0933\u0902 \u092b\u093f\u0915\u0902 \u0935\u093e\u091f\u0924\u0902, \u0906\u0923\u093f \u0924\u0947 \u092d\u093e\u0935\u0928\u0947\u091a\u093e \u092d\u093e\u0917 \u0906\u0939\u0947, \u092a\u0942\u0930\u094d\u0923 \u0938\u0924\u094d\u092f \u0928\u093e\u0939\u0940.",
+  "\u090f\u0915 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0906\u092a\u0915\u094b \u0924\u092f \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0940\u0964",
+  "\u090f\u0915 \u092a\u0930\u0940\u0915\u094d\u0937\u093e \u0924\u0941\u092e\u094d\u0939\u093e\u0932\u093e \u0920\u0930\u0935\u0924 \u0928\u093e\u0939\u0940.",
+  "\u090f\u0915 \u0938\u093e\u0925 \u0907\u0924\u0928\u093e \u0938\u092c \u0909\u0920\u093e\u0928\u093e \u092d\u093e\u0930\u0940 \u0939\u0948\u0964",
+  "\u090f\u0915\u091f\u0947\u092a\u0923\u093e \u0916\u0942\u092a \u091f\u094b\u091a\u0924\u094b, \u0906\u0923\u093f \u092f\u093e\u091a\u093e \u0905\u0930\u094d\u0925 \u0924\u0941\u092e\u091a\u094d\u092f\u093e\u0924 \u0915\u093e\u0939\u0940 \u091a\u0942\u0915 \u0906\u0939\u0947 \u0905\u0938\u093e \u0928\u093e\u0939\u0940.",
+  "\u090f\u0915\u091f\u0947\u092a\u0923\u093e \u092e\u094d\u0939\u0923\u091c\u0947 \u092e\u093e\u0923\u0938\u093e\u0902\u091a\u0940 \u0915\u092e\u0940 \u0928\u0935\u094d\u0939\u0947, \u0924\u0930 \u0915\u094b\u0923\u0940\u0924\u0930\u0940 \u0938\u092e\u091c\u0942\u0928 \u0918\u0947\u0923\u094d\u092f\u093e\u091a\u0940 \u0915\u092e\u0940.",
+  "\u090f\u0915\u093e\u091a \u0935\u0947\u0933\u0940 \u0907\u0924\u0915\u0902 \u0938\u0917\u0933\u0902 \u091c\u0921 \u0906\u0939\u0947.",
+  "\u0915\u0927\u0940\u0939\u0940.",
+  "\u0915\u092d\u0940 \u092d\u0940\u0964",
+  "\u0915\u093e\u092f \u091a\u093e\u0902\u0917\u0932\u0902 \u091a\u093e\u0932\u0932\u0902\u092f?",
+  "\u0915\u093e\u092f \u091d\u093e\u0932\u0902\u092f, \u0925\u094b\u0921\u0902 \u0938\u093e\u0902\u0917\u093e\u0932?",
+  "\u0915\u093e\u0933\u091c\u0940 \u0916\u0930\u0902\u091a \u0936\u0930\u0940\u0930\u093e\u0924 \u091c\u093e\u0923\u0935\u0924\u0947.",
+  "\u0915\u094b\u0908 \u091b\u094b\u091f\u093e \u0938\u093e \u0915\u093e\u092e \u0915\u0930\u0947\u0902 \u091c\u094b \u092a\u0939\u0932\u0947 \u0905\u091a\u094d\u091b\u093e \u0932\u0917\u0924\u093e \u0925\u093e\u0964",
+  "\u0915\u094b\u0923\u0924\u0940 \u0917\u094b\u0937\u094d\u091f \u092a\u0941\u0928\u094d\u0939\u093e \u092a\u0941\u0928\u094d\u0939\u093e \u092e\u0928\u093e\u0924 \u092f\u0947\u0924\u0947\u092f?",
+  "\u0915\u094c\u0928 \u0938\u0940 \u092c\u093e\u0924 \u092c\u093e\u0930 \u092c\u093e\u0930 \u092e\u0928 \u092e\u0947\u0902 \u0906 \u0930\u0939\u0940 \u0939\u0948?",
+  "\u0915\u094d\u092f\u093e \u0905\u091a\u094d\u091b\u093e \u091a\u0932 \u0930\u0939\u093e \u0939\u0948?",
+  "\u0915\u094d\u092f\u093e \u0915\u094b\u0908 \u090f\u0915 \u0935\u094d\u092f\u0915\u094d\u0924\u093f \u0939\u0948 \u091c\u093f\u0938\u0947 \u0906\u091c \u092e\u0948\u0938\u0947\u091c \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902?",
+  "\u0915\u094d\u092f\u093e \u0939\u0941\u0906 \u0939\u0948, \u0925\u094b\u0921\u093c\u093e \u092c\u0924\u093e\u090f\u0901\u0917\u0947?",
+  "\u0918\u092c\u0930\u093e\u0939\u091f \u0936\u0930\u0940\u0930 \u092e\u0947\u0902 \u0938\u091a \u092e\u0947\u0902 \u092e\u0939\u0938\u0942\u0938 \u0939\u094b\u0924\u0940 \u0939\u0948\u0964",
+  "\u091a\u0932\u093f\u090f \u092a\u0939\u0932\u0947 \u0938\u093e\u0901\u0938 \u0927\u0940\u092e\u0940 \u0915\u0930\u0924\u0947 \u0939\u0948\u0902: {hours} \u0924\u0915 \u0905\u0902\u0926\u0930, {hours} \u0924\u0915 \u0930\u094b\u0915\u0947\u0902, {hours} \u0924\u0915 \u092c\u093e\u0939\u0930\u0964",
+  "\u091a\u0932\u093f\u090f \u0938\u0942\u091a\u0940 \u091b\u094b\u091f\u0940 \u0915\u0930\u0947\u0902: \u090f\u0915 \u0915\u093e\u092e \u091c\u094b \u0906\u091c \u091c\u093c\u0930\u0942\u0930\u0940 \u0939\u0948, \u0914\u0930 \u090f\u0915 \u091c\u094b \u0930\u0941\u0915 \u0938\u0915\u0924\u093e \u0939\u0948\u0964",
+  "\u091b\u094b\u091f\u0947 \u091b\u094b\u091f\u0947 \u0939\u093f\u0938\u094d\u0938\u094b\u0902 \u092e\u0947\u0902 \u092a\u0922\u093c\u0928\u093e \u090f\u0915 \u0938\u093e\u0925 \u0938\u092c \u092a\u0922\u093c\u0928\u0947 \u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u092f\u093e\u0926 \u0930\u0939\u0924\u093e \u0939\u0948\u0964",
+  "\u091c\u092c \u092c\u093e\u0924 \u0915\u0930\u0928\u0940 \u0939\u094b, \u092e\u0948\u0902 \u092f\u0939\u0940\u0902 \u0939\u0942\u0901\u0964",
+  "\u091c\u092c \u0938\u092c \u0915\u0941\u091b \u090f\u0915 \u091c\u0948\u0938\u093e \u091c\u093c\u0930\u0942\u0930\u0940 \u0932\u0917\u0947, \u0924\u094b \u092e\u0928 \u0924\u092f \u0928\u0939\u0940\u0902 \u0915\u0930 \u092a\u093e\u0924\u093e \u0915\u093f \u092a\u0939\u0932\u0947 \u0915\u094d\u092f\u093e \u0915\u0930\u0947\u0902\u0964",
+  "\u091d\u094b\u092a \u0928 \u092f\u0947\u0923\u0902 \u0916\u0942\u092a \u0925\u0915\u0935\u0923\u093e\u0930\u0902 \u0905\u0938\u0924\u0902.",
+  "\u091d\u094b\u092a \u0932\u093e\u0917\u093e\u092f\u0932\u093e \u0924\u094d\u0930\u093e\u0938 \u0939\u094b\u0924\u094b \u0915\u0940 \u092e\u0927\u0947\u091a \u091c\u093e\u0917 \u092f\u0947\u0924\u0947?",
+  "\u091d\u094b\u092a\u0923\u094d\u092f\u093e\u0906\u0927\u0940 \u092e\u0928\u093e\u0924\u0932\u0902 \u0938\u0917\u0933\u0902 \u0932\u093f\u0939\u0942\u0928 \u0915\u093e\u0922\u093e.",
+  "\u0924\u0941\u092e\u094d\u0939\u093e\u0932\u093e \u0905\u0938\u0902 \u0935\u093e\u091f\u0924\u0902\u092f \u0939\u0947 \u0910\u0915\u0942\u0928 \u0935\u093e\u0908\u091f \u0935\u093e\u091f\u0932\u0902.",
+  "\u0924\u0941\u092e\u094d\u0939\u0940 \u0906\u0932\u093e\u0924 \u092f\u093e\u091a\u093e \u0906\u0928\u0902\u0926 \u0906\u0939\u0947.",
+  "\u0925\u094b\u0921\u094d\u092f\u093e \u0925\u094b\u0921\u094d\u092f\u093e \u092d\u093e\u0917\u093e\u0902\u0924 \u0915\u0947\u0932\u0947\u0932\u093e \u0905\u092d\u094d\u092f\u093e\u0938 \u091c\u093e\u0938\u094d\u0924 \u0932\u0915\u094d\u0937\u093e\u0924 \u0930\u093e\u0939\u0924\u094b.",
+  "\u0928\u092e\u0938\u094d\u0915\u093e\u0930!",
+  "\u0928\u092e\u0938\u094d\u0915\u093e\u0930, {name}!",
+  "\u0928\u092e\u0938\u094d\u0924\u0947!",
+  "\u0928\u092e\u0938\u094d\u0924\u0947, {name}!",
+  "\u0928\u0940\u0902\u0926 \u0906\u0928\u0947 \u092e\u0947\u0902 \u0926\u093f\u0915\u094d\u0915\u0924 \u0939\u0948 \u092f\u093e \u092c\u0940\u091a \u092e\u0947\u0902 \u0928\u0940\u0902\u0926 \u0916\u0941\u0932\u0924\u0940 \u0939\u0948?",
+  "\u0928\u0940\u0902\u0926 \u0928 \u0906\u0928\u093e \u092c\u0939\u0941\u0924 \u0925\u0915\u093e \u0926\u0947\u0924\u093e \u0939\u0948\u0964",
+  "\u092c\u093f\u0938\u094d\u0924\u0930 \u092a\u0930 \u091c\u093e\u0917\u0924\u0947 \u0930\u0939\u0928\u0947 \u0938\u0947 \u092e\u0928 \u092c\u093f\u0938\u094d\u0924\u0930 \u0915\u094b \u092c\u0947\u091a\u0948\u0928\u0940 \u0938\u0947 \u091c\u094b\u0921\u093c\u0928\u0947 \u0932\u0917\u0924\u093e \u0939\u0948\u0964",
+  "\u092c\u094b\u0932\u093e\u092f\u091a\u0902 \u0905\u0938\u0947\u0932 \u0924\u0947\u0935\u094d\u0939\u093e \u092e\u0940 \u0907\u0925\u0947\u091a \u0906\u0939\u0947.",
+  "\u092f\u0939 \u0938\u0941\u0928\u0915\u0930 \u0905\u091a\u094d\u091b\u093e \u0932\u0917\u093e!",
+  "\u0936\u094d\u0935\u093e\u0938 \u0906\u0923\u093f \u092e\u0928 \u091c\u094b\u0921\u0932\u0947\u0932\u0947 \u0906\u0939\u0947\u0924, \u090f\u0915 \u0936\u093e\u0902\u0924 \u0915\u0947\u0932\u0902 \u0915\u0940 \u0926\u0941\u0938\u0930\u0902\u0939\u0940 \u0936\u093e\u0902\u0924 \u0939\u094b\u0924\u0902.",
+  "\u0938\u0917\u0933\u0902 \u0938\u093e\u0930\u0916\u0902\u091a \u0924\u093e\u0924\u0921\u0940\u091a\u0902 \u0935\u093e\u091f\u0932\u0902 \u0915\u0940 \u092e\u0928 \u0920\u0930\u0935\u0942 \u0936\u0915\u0924 \u0928\u093e\u0939\u0940 \u0906\u0927\u0940 \u0915\u093e\u092f \u0915\u0930\u093e\u092f\u091a\u0902.",
+  "\u0938\u0917\u0933\u094d\u092f\u093e\u0924 \u092e\u094b\u0920\u0902 \u0926\u0921\u092a\u0923 \u0915\u0936\u093e\u091a\u0902 \u0906\u0939\u0947?",
+  "\u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u093e \u0926\u092c\u093e\u0935 \u0915\u093f\u0938 \u091a\u0940\u091c\u093c \u0915\u093e \u0939\u0948?",
+  "\u0938\u093e\u0901\u0938 \u0914\u0930 \u092e\u0928 \u091c\u0941\u0921\u093c\u0947 \u0939\u0941\u090f \u0939\u0948\u0902, \u090f\u0915 \u0915\u094b \u0936\u093e\u0902\u0924 \u0915\u0930\u0928\u0947 \u0938\u0947 \u0926\u0942\u0938\u0930\u093e \u092d\u0940 \u0936\u093e\u0902\u0924 \u0939\u094b\u0924\u093e \u0939\u0948\u0964",
   "\u0938\u0941\u0928\u0915\u0930 \u092c\u0941\u0930\u093e \u0932\u0917\u093e \u0915\u093f \u0906\u092a \u0910\u0938\u093e \u092e\u0939\u0938\u0942\u0938 \u0915\u0930 \u0930\u0939\u0947 \u0939\u0948\u0902\u0964",
   "\u0938\u094b\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u091c\u094b \u092d\u0940 \u092e\u0928 \u092e\u0947\u0902 \u0939\u0948 \u0932\u093f\u0916 \u0926\u0947\u0902\u0964",
   "\u0938\u094d\u0935\u0924\u0903\u091a\u0940 \u0915\u093e\u0933\u091c\u0940 \u0918\u094d\u092f\u093e.",

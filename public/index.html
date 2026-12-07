@@ -1236,8 +1236,23 @@ function ground(reply, said, slots) {
     && !low.includes(t.toLowerCase().replace(/^your /, '')));
   const known = new Set(gptConfig?.devanagari_sentences || []);
   const garbled = x => /[\u0900-\u097F]/.test(x) && known.size && !known.has(x.trim());
-  const kept = reply.split(/(?<=[.?!।])\s+/).filter(x => !unsupported(x) && !garbled(x));
+  const kept = reply.split(/(?<=[.?!।])\s+/).filter(x => !unsupported(x) && !garbled(x) && vetted(x, name));
   return kept.join(' ').replace(/\s+([,.?!])/g, '$1').trim();
+}
+// Vetted sentences: a generated sentence is shown only if, with specifics (names, subjects, exams...) replaced
+// by {slot}, it is one of the sentences written for MindEase's training replies. Blends like
+// "Ghar ki yaad rakhota rakho" are dropped. Same normalisation as model/export.py.
+let vettedSet = null, normRx = null;
+function normSentence(t, extraName) {
+  if (!normRx) normRx = gptConfig.norm_values.map(([v, k]) => [new RegExp(`(?<![A-Za-z0-9])${escRx(v)}(?![A-Za-z0-9])`, 'g'), `{${k}}`]);
+  if (extraName) t = t.replace(new RegExp(`(?<![A-Za-z0-9])${escRx(extraName)}(?![A-Za-z0-9])`, 'g'), gptConfig.slots.name[0]);
+  for (const [rx, slot] of normRx) t = t.replace(rx, slot);
+  return t.trim();
+}
+function vetted(sentence, extraName) {
+  if (!gptConfig?.vetted_sentences) return true;
+  if (!vettedSet) vettedSet = new Set(gptConfig.vetted_sentences);
+  return vettedSet.has(normSentence(sentence, extraName));
 }
 async function localReply() {
   const [gpt, clf] = await Promise.all([loadGPT(), loadClassifier().catch(() => null)]);
@@ -1262,7 +1277,13 @@ async function localReply() {
   }
   const before = text.replace(/\s+/g, ' ').trim();
   const reply = ground(before, user + ' ' + prev, gpt.config.slots);
-  if (out.risk !== 'high') check('grounding (names, details, Devanagari)', reply === before, reply === before ? 'nothing unsupported' : 'removed unsupported detail');
+  if (out.risk !== 'high') {
+    const sents = t => t ? t.split(/(?<=[.?!।])\s+/).length : 0;
+    const unvetted = before.split(/(?<=[.?!।])\s+/).filter(x => x && !vetted(x, memory.name)).length;
+    check('vetted sentences only', unvetted === 0, unvetted ? `dropped ${unvetted} sentence${unvetted > 1 ? 's' : ''} not written for MindEase` : 'every sentence is a reviewed one');
+    const other = sents(before) - unvetted - sents(reply);
+    check('grounding (names, details)', other <= 0, other > 0 ? 'removed unsupported detail' : 'nothing unsupported');
+  }
   check('length ≥ 12, no <unk>', reply.length >= 12 && !reply.includes('<unk>'));
   check('blocked words', !BLOCKED_OUTPUT.test(reply));
   check('crisis rules on output', !CRISIS.some(rx => rx.test(normalize(reply))));
