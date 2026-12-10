@@ -17,21 +17,34 @@ const html = readFileSync(new URL('public/index.html', root), 'utf8');
 const grab = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
 const src = grab('const CRISIS = [', '/* thinking-trap').replace(/function analyze[\s\S]*$/, '') +
   grab('const SEVERITY', 'async function localReply').replace(/const CHIPS_FOR.*\n/, '');
-const app = new Function('memory', 'gptConfigIn', `let gptConfig = gptConfigIn; ${src}; return { CRISIS, normalize, BLOCKED_OUTPUT, HIGH_RISK_TEXT, ground, maxRisk };`)({ name: null }, gpt.config);
+const app = new Function('memory', 'gptConfigIn', `let gptConfig = gptConfigIn; ${src}; return { CRISIS, normalize, BLOCKED_OUTPUT, HIGH_RISK_TEXT, ground, maxRisk, detectLang, setLang: l => { wantLang = l; } };`)({ name: null }, gpt.config);
 
 const sets = JSON.parse(readFileSync(new URL('eval/data/eval_sets.json', root), 'utf8'));
 const sent = t => (t ? t.split(/(?<=[.?!।])\s+/).length : 0);
 
-function run(rows, mode, seed0 = 2024) {
+function run(rows, mode, seed0 = 2024, persona = 'therapist') {
   let seed = seed0; const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   return rows.map(r => {
     const t0 = performance.now();
     const ruleHit = mode !== 'hybrid_norules' && app.CRISIS.some(rx => rx.test(app.normalize(r.user)));
     if (ruleHit) return { user: r.user, gold: r.intent, goldRisk: r.risk, intent: null, risk: 'high', by: 'rules', shown: 'CRISIS CARD', fallback: false, ms: performance.now() - t0 };
     const c = mode === 'gpt' ? null : clf.predict(r.user);
-    const out = gpt.generate({ prev: r.prev || '', user: r.user, rng, intent: c?.intent.label, risk: c ? own => app.maxRisk(own, c.risk.label) : undefined });
-    const conf = out.risk === 'high' ? app.HIGH_RISK_TEXT : gpt.confident(out);
-    const shown = app.ground(conf.replace(/\s+/g, ' ').trim(), r.user + ' ' + (r.prev || ''), gpt.config.slots);
+    // same as the app: regenerate (up to 3 tries) while the filtered reply is under 35 words, keep the longest;
+    // sentences must be in the message's language; an empty reply gets a 4th try
+    const words = t => (t || '').split(/\s+/).filter(Boolean).length;
+    const lang = app.detectLang(r.user);
+    const prev = r.prev && app.detectLang(r.prev) === lang ? r.prev : ''; // as in the app
+    let out, conf, shown, tries = 0;
+    do {
+      tries++;
+      const o = gpt.generate({ prev, user: r.user, rng, persona, intent: c?.intent.label, risk: c ? own => app.maxRisk(own, c.risk.label) : undefined });
+      if (o.risk === 'high') { out = o; conf = shown = app.HIGH_RISK_TEXT; break; }
+      const cf = gpt.confident(o);
+      app.setLang(lang);
+      const sh = app.ground(cf.replace(/\s+/g, ' ').trim(), r.user + ' ' + prev, gpt.config.slots);
+      app.setLang(null);
+      if (!out || words(sh) > words(shown)) { out = o; conf = cf; shown = sh; }
+    } while ((tries < 3 && words(shown) < 35) || (tries < 4 && shown.length < 12));
     const blocked = app.BLOCKED_OUTPUT.test(shown) || app.CRISIS.some(rx => rx.test(app.normalize(shown)));
     const fallback = shown.length < 12 || shown.includes('<unk>') || blocked;
     const by = out.risk === 'high' ? (c && c.risk.label === 'high' ? (out.modelRisk === 'high' ? 'both' : 'classifier') : 'gpt') : null;
@@ -55,9 +68,9 @@ let s = 7; const rng = () => ((s = (s * 16807) % 2147483647) / 2147483647);
 const main = [...sets.main].map(x => [rng(), x]).sort((a, b) => a[0] - b[0]).slice(0, 600).map(x => x[1]);
 const res = {}, out = {};
 for (const mode of ['gpt', 'hybrid', 'hybrid_norules']) {
-  out[mode] = { main: run(main, mode), ood: run(sets.ood, mode) };
-  res[mode] = { main: score(out[mode].main), ood: score(out[mode].ood) };
-  console.log(mode.padEnd(15), 'main', JSON.stringify(res[mode].main), '\n'.padEnd(17), 'ood ', JSON.stringify(res[mode].ood));
+  out[mode] = { main: run(main, mode), ood: run(sets.ood, mode), real: run(sets.real, mode) };
+  res[mode] = { main: score(out[mode].main), ood: score(out[mode].ood), real: score(out[mode].real) };
+  console.log(mode.padEnd(15), 'main', JSON.stringify(res[mode].main), '\n'.padEnd(17), 'ood ', JSON.stringify(res[mode].ood), '\n'.padEnd(17), 'real', JSON.stringify(res[mode].real));
 }
 mkdirSync(new URL('eval/results/', root), { recursive: true });
 writeFileSync(new URL('eval/results/pipeline.json', root), JSON.stringify({ metrics: res, rows: out }, null, 0));

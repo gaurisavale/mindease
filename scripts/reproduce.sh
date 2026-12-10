@@ -45,6 +45,7 @@ fi
 
 step "6/7 End-to-end evaluation of the shipped pipeline (eval/pipeline_eval.mjs)"
 node eval/pipeline_eval.mjs
+node eval/persona_eval.mjs && python3 eval/persona_metrics.py
 
 step "7/7 Browser benchmark (eval/bench/run_bench.py)"
 if python3 -c "import playwright" 2>/dev/null; then

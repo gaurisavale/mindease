@@ -5,7 +5,7 @@
     python model/export.py             # writes public/model/ for the browser
 
 Sequence layout (loss is computed only on the bot's part):
-    [<prev> previous bot reply] <user> message <bot> <i:intent> <r:risk> reply <end>
+    <p:style> [<prev> previous bot reply] <user> message <bot> <i:intent> <r:risk> reply <end>
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ DATA = os.environ.get("DATA_DIR") or os.path.join(HERE, "data")
 ART = os.environ.get("ART_DIR") or os.path.join(HERE, "artifacts")
 TEST_DATA = os.environ.get("TEST_DIR") or os.path.join(HERE, "data")  # ablations are all scored on the standard test set
 
-CFG = dict(vocab_size=1400, block=256, n_layer=4, n_head=4, d=160, dropout=0.1)
+CFG = dict(vocab_size=1400, block=320, n_layer=4, n_head=4, d=160, dropout=0.1)
 TRAIN = dict(batch=48, steps=int(os.environ.get("STEPS", 4500)), lr=3e-3, min_lr=2e-4, warmup=150, wd=0.05, seed=1337,
              eval_every=500)
 
@@ -92,13 +92,14 @@ def encode_row(tok: BPE, r: dict, block: int):
         ctx = [sp["<prev>"]] + tok.encode(" " + r["prev"])
     user = [sp["<user>"]] + tok.encode(" " + r["user"])[:48]
     target = [sp["<bot>"], sp[f"<i:{r['intent']}>"], sp[f"<r:{r['risk']}>"]] + tok.encode(" " + r["reply"]) + [sp["<end>"]]
-    room = block - len(user) - len(target)
+    style = [sp[f"<p:{r.get('persona') or 'therapist'}>"]]  # reply style chosen by the person (personas.py)
+    room = block - len(style) - len(user) - len(target)
     if room < 0:
-        target = target[: block - len(user) - 1] + [sp["<end>"]]
+        target = target[: block - len(style) - len(user) - 1] + [sp["<end>"]]
         room = 0
     ctx = ctx[-room:] if room else []
-    seq = ctx + user + target
-    n_prompt = len(ctx) + len(user) + 1  # predictions start after <bot>
+    seq = style + ctx + user + target
+    n_prompt = len(style) + len(ctx) + len(user) + 1  # predictions start after <bot>
     return seq, n_prompt
 
 

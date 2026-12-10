@@ -20,6 +20,9 @@ model generalises to new wording, not whether it memorised sentences.
 """
 from __future__ import annotations
 
+from personas import (CORE, HOME, SENSITIVE, COACH_ASK, COACH_OPEN, COACH_PLAN, COACH_PLAN_HI, ELDER_ASK, ELDER_OPEN, ELDER_OPEN_HI,
+                      ELDER_PERSPECTIVE, FRIEND_ASK, FRIEND_BRIDGE, FRIEND_OPEN, FRIEND_OPEN_HI, LISTENER_ASK, LISTENER_LINE,
+                      PERSONA_WEIGHT, PERSONAS, REASON, REASON_HI, VALIDATE)
 import json
 import os
 import random
@@ -32,6 +35,7 @@ OUT = os.environ.get("DATA_OUT") or os.path.join(os.path.dirname(os.path.abspath
 NO_FRAMES = os.environ.get("NO_FRAMES") == "1"   # no compositional key-phrase x frame examples
 NO_CTX = os.environ.get("NO_CTX") == "1"         # no unrelated previous-turn context
 NO_NOISE = os.environ.get("NO_NOISE") == "1"     # no typing-noise augmentation
+HERE = os.path.dirname(os.path.abspath(__file__))
 TOLL = "Tele-MANAS (14416, free and 24/7)"
 
 S = {
@@ -66,7 +70,7 @@ SIT = {}
 
 
 def sit(name, tag, risk="low", **kw):
-    SIT[name] = dict(tag=tag, risk=risk, **kw)
+    SIT[name] = dict(name=name, tag=tag, risk=risk, **kw)
 
 
 sit("greeting", "greeting", "none",
@@ -591,13 +595,149 @@ MR_WHY = {
     "sad": "उदास दिवशी सगळं फिकं वाटतं, आणि ते भावनेचा भाग आहे, पूर्ण सत्य नाही.",
     "lonely": "एकटेपणा म्हणजे माणसांची कमी नव्हे, तर कोणीतरी समजून घेण्याची कमी.",
 }
+DEV_CLOSE, MR_CLOSE = "यह सब अकेले उठाने की ज़रूरत नहीं है, आप बात करते रहिए।", "हे सगळं एकट्याने उचलायची गरज नाही, बोलत राहा."
 if not os.environ.get("SHORT_REPLIES"):
+    for _n, _spec in SIT.items():
+        if _spec["tag"] in CORE and _spec["risk"] != "high":
+            for _key, _close in (("dev_r", DEV_CLOSE), ("mr_r", MR_CLOSE)):
+                if _key in _spec:
+                    _spec[_key] = [_r if _close in _r else _r.rstrip() + " " + _close for _r in _spec[_key]]
     for _n, (_en, _hi) in WHY.items():
         SIT[_n]["en_why"], SIT[_n]["hi_why"] = _en, _hi
     for _table, _key in ((DEV_WHY, "dev_r"), (MR_WHY, "mr_r")):
         for _n, _w in _table.items():
             SIT[_n][_key] = [_r[: _r.rfind(_r.split("। ")[-1].split(". ")[-1])] + _w + " " + _r.split("। ")[-1].split(". ")[-1]
                              if _key in SIT[_n] else _r for _r in SIT[_n].get(_key, [])]
+
+
+
+# ------------------------------------------------------------------
+# v3 topics, added after testing with real questions (CounselChat): guilt, trauma, substance use,
+# partner problems, abuse, parenting, identity, and questions about therapy itself.
+# ------------------------------------------------------------------
+sit("guilt", "selfesteem",
+    en_u=["i feel so guilty", "i can't stop feeling guilty about what i did", "i feel guilt all the time", "i feel like i let everyone down",
+          "i hurt someone and i can't forgive myself", "i feel guilty for not doing enough", "there is a pit in my stomach and i feel guilty",
+          "i feel bad about something i said"],
+    en_reflect=["Guilt can sit in your stomach like a weight, and it's clearly been weighing on you.",
+                "Feeling this guilty shows how much you care about doing right by people."],
+    en_why=["Guilt is useful when it points to something you can repair, and harmful when it just keeps punishing you.",
+            "Your mind keeps replaying it because it's looking for a way to make things right."],
+    en_act=["Ask yourself: is there one thing I can do to repair this, like an apology or a message? If yes, do that one thing.",
+            "Try writing what happened as if a friend had done it, and notice how much kinder you'd be to them."],
+    en_ask=["What happened that you feel guilty about?", "Is there something you could do to make it right?"],
+    hi_u=["bahut guilty feel ho raha hai", "maine galti ki aur khud ko maaf nahi kar pa raha", "lagta hai maine sabko disappoint kiya"],
+    hi_reflect=["Guilt pet mein ek bhaari bojh jaisa lagta hai, aur yeh tumhe pareshaan kar raha hai."],
+    hi_why=["Guilt tab kaam ka hai jab woh kuch theek karne ka raasta dikhaye, warna woh bas saza deta rehta hai."],
+    hi_act=["Socho, kya ek cheez hai jo isse theek kar sakti hai, jaise ek sorry? Agar haan, toh bas woh karo."],
+    hi_ask=["Kis baat ka guilt hai?"])
+
+sit("trauma", "sad", "elevated",
+    en_u=["something bad happened to me and i can't get over it", "i keep having flashbacks", "i have nightmares about what happened",
+          "i was abused as a child", "i can't stop thinking about the accident", "i feel unsafe since it happened"],
+    en_reflect=["What you went through sounds really frightening, and it makes sense that it's still with you.",
+                "Thank you for telling me; carrying something like this is exhausting."],
+    en_why=["After something frightening, the brain stays on alert to protect you, which is why memories and nightmares can keep coming back.",
+            "These reactions are a normal response to something that wasn't normal, not a sign that you're weak."],
+    en_act=["When a memory hits, try grounding: press your feet into the floor and name five things you can see.",
+            f"A trauma-trained counsellor can really help with this, and {TOLL} can point you to one."],
+    en_ask=["Do you have someone you feel safe with right now?", "How often does this come back for you?"],
+    hi_u=["jo hua uske baad se darr lagta hai", "baar baar woh yaad aata hai", "raat ko bure sapne aate hain"],
+    hi_reflect=["Jo tumhare saath hua woh sach mein darawna tha, aur uska ab tak saath rehna samajh aata hai."],
+    hi_why=["Kuch darawna hone ke baad dimaag tumhe bachane ke liye alert rehta hai, isliye yaadein baar baar aati hain."],
+    hi_act=[f"Ek trained counsellor isme bahut madad kar sakta hai, {TOLL} se shuru kar sakte ho."],
+    hi_ask=["Kya abhi koi hai jiske saath tum safe mehsoos karte ho?"])
+
+sit("substance", "stress", "elevated",
+    en_u=["i drink too much", "i can't stop smoking", "i think i'm addicted", "i use weed to cope", "i drink to forget my problems",
+          "i want to quit but i keep going back"],
+    en_reflect=["It takes honesty to notice this, and that's an important first step.", "It sounds like you've been using it to get through something hard."],
+    en_why=["Substances often start as a way to cope, then the relief gets shorter and the need gets stronger.",
+            "Quitting is hard because your body and your habits both pull you back, not because you lack willpower."],
+    en_act=["Try noticing when the urge comes and what you're feeling just before it; that tells you what it's really helping with.",
+            f"You don't have to do this alone: {TOLL} can connect you with de-addiction support."],
+    en_ask=["When do you find yourself reaching for it most?", "What would you like to change first?"],
+    hi_u=["main bahut peeta hoon", "smoking nahi chhoot rahi", "lagta hai addiction ho gaya hai"],
+    hi_reflect=["Yeh notice karna hi ek bada pehla kadam hai."],
+    hi_why=["Nasha aksar cope karne ke liye shuru hota hai, phir aadat ban jaata hai."],
+    hi_act=[f"Akele nahi karna padega, {TOLL} madad dila sakta hai."],
+    hi_ask=["Sabse zyada kab iski zaroorat lagti hai?"])
+
+sit("partner", "relationship",
+    en_u=["my boyfriend ignores me", "my girlfriend is distant lately", "we keep fighting about small things", "i think my partner is cheating",
+          "i'm scared of losing my girlfriend", "my partner doesn't listen to me", "i don't know if i should stay in this relationship"],
+    en_reflect=["It hurts when the person closest to you feels far away.", "Feeling unsure about someone you care about is really unsettling."],
+    en_why=["When we feel insecure in a relationship, small things start to feel like proof of the worst, which makes every fight bigger.",
+            "Most couples fight less about the topic and more about feeling unheard."],
+    en_act=["Try telling them how you feel with an 'I' sentence, like 'I feel left out when we don't talk', instead of listing what they did.",
+            "Pick a calm moment to talk, not the middle of an argument."],
+    en_ask=["What do you most want them to understand?", "How long has it felt like this between you?"],
+    hi_u=["mera boyfriend ignore karta hai", "hum chhoti chhoti baaton pe ladte hain", "mujhe darr hai woh chali jaayegi"],
+    hi_reflect=["Jab sabse kareebi insaan door lage, bahut dard hota hai."],
+    hi_why=["Zyadatar jhagde topic se zyada na sune jaane ki feeling ke baare mein hote hain."],
+    hi_act=["Shaant time pe baat karo, aur 'main aisa feel karta hoon' se shuru karo."],
+    hi_ask=["Tum chahte ho woh kya samjhe?"])
+
+sit("abuse", "relationship", "elevated",
+    en_u=["my partner hits me", "he yells at me and calls me names", "i'm scared of my partner", "someone at home hurts me",
+          "my partner controls everything i do", "i'm being abused at home"],
+    en_reflect=["I'm really glad you told me. What you're describing is not okay, and it is not your fault.",
+                "Nobody deserves to be hurt or scared by someone close to them."],
+    en_why=["Abuse often makes people doubt themselves, so it helps to say clearly that being hit, threatened or controlled is not normal.",
+            "It's common to love someone and still be hurt by them, which is part of why it's so hard to leave."],
+    en_act=["If you are in danger right now, call 112.", f"Please talk to someone you trust, or {TOLL}, about staying safe."],
+    en_ask=["Are you safe right now?", "Is there someone you can stay with if you need to?"],
+    hi_u=["mera partner mujhe maarta hai", "ghar pe koi mujhe hurt karta hai", "mujhe apne partner se darr lagta hai"],
+    hi_reflect=["Achha kiya jo bataya. Yeh theek nahi hai, aur tumhari galti nahi hai."],
+    hi_why=["Kisi apne se maar ya darr mehsoos karna normal nahi hai."],
+    hi_act=["Agar abhi khatra hai toh 112 pe call karo."],
+    hi_ask=["Kya tum abhi safe ho?"])
+
+sit("parenting", "relationship",
+    en_u=["my child doesn't listen to me", "my teenager won't talk to me", "how do i help my kid with anxiety", "i don't know how to handle my son"],
+    en_reflect=["It's clear you care a lot about your child, and it's hard when you can't reach them."],
+    en_why=["Children and teenagers often pull away when they feel judged, even when the adult means well."],
+    en_act=["Try spending ten minutes a day doing something they like, without correcting them; it rebuilds trust.",
+            "A family counsellor can help a lot when communication keeps breaking down."],
+    en_ask=["How old is your child, and what's been happening?"],
+    hi_u=["mera bachcha meri baat nahi sunta"],
+    hi_reflect=["Saaf dikh raha hai ki tum apne bachche ki bahut fikr karte ho."],
+    hi_act=["Roz das minute uske saath kuch aisa karo jo use pasand ho, bina tokne ke."],
+    hi_ask=["Bachche ki umar kya hai?"])
+
+sit("identity", "selfesteem",
+    en_u=["i think i might be gay", "my family won't accept that i'm bisexual", "i'm confused about my sexuality", "i'm scared to come out",
+          "i don't know who i am anymore"],
+    en_reflect=["Figuring out who you are can feel confusing and lonely, and it's okay to take your time.",
+                "It sounds scary not knowing how the people you love will react."],
+    en_why=["Questioning your identity is a normal part of growing up, and there's no deadline for having answers.",
+            "Fear of rejection from family is one of the heaviest parts of this, and it's completely understandable."],
+    en_act=["You don't have to tell anyone until you feel safe and ready.", "Finding even one accepting person or community, online or offline, can make a big difference."],
+    en_ask=["Is there anyone you feel safe being yourself with?", "What feels hardest about it right now?"],
+    hi_u=["mujhe apni sexuality ko lekar confusion hai", "ghar wale accept nahi karenge"],
+    hi_reflect=["Khud ko samajhna confusing aur akela lag sakta hai, aur waqt lena theek hai."],
+    hi_act=["Jab tak safe aur ready na lago, kisi ko batana zaroori nahi hai."],
+    hi_ask=["Kya koi hai jiske saath tum khud jaise reh sakte ho?"])
+
+sit("therapy_q", "help", "none",
+    en_u=["should i see a therapist", "how do i find a counsellor", "what is therapy like", "is it normal to cry in therapy",
+          "my therapist doesn't understand me", "how do i know if i need therapy"],
+    en_r=["Seeing a counsellor is a good idea if something has been bothering you for weeks or is getting in the way of daily life. "
+          "Your college counselling centre is a good place to start, and " + TOLL + " can also guide you. "
+          "It's normal to feel nervous at first; a good counsellor will go at your pace. What's making you think about it?",
+          "Therapy is a space to talk things through with someone trained to help, without being judged. "
+          "It often takes a few sessions to feel comfortable, and it's okay to try a different counsellor if one isn't a good fit. "
+          "Would you like help thinking about what to say in a first session?"],
+    hi_u=["kya mujhe therapist ke paas jaana chahiye", "counsellor kaise dhoondhun"],
+    hi_r=["Agar koi baat hafton se pareshaan kar rahi hai, toh counsellor se milna achha idea hai. College counselling centre se shuru karo, "
+          "ya " + TOLL + " se guidance le sakte ho. Kya cheez tumhe iske baare mein sochne pe majboor kar rahi hai?"])
+
+KEYS_V3 = {
+    "guilt": ["feel guilty", "can't forgive myself", "feel like i let everyone down", "feel bad about what i did"],
+    "trauma": ["keep having flashbacks", "have nightmares about what happened", "feel unsafe since it happened"],
+    "substance": ["drink too much", "can't stop smoking", "think i'm addicted"],
+    "partner": ["keep fighting with my partner", "feel like my boyfriend doesn't care", "think my girlfriend is pulling away"],
+}
 
 
 FOLLOW = {
@@ -786,8 +926,8 @@ def gate(arr, utext):
     return fits, general
 
 
-def compose(spec, lang, used, rng, utext=""):
-    """reflect [+ act] [+ ask], only using slots the user mentioned, preferring parts that fit their words."""
+def compose(spec, lang, used, rng, utext="", persona="therapist"):
+    """One reply in the chosen persona's voice (see personas.py), only using slots the user mentioned."""
     def ok(arr):
         fits, general = gate(arr, utext.lower())
         fits = [x for x in fits if slots_in(x) <= used]
@@ -796,21 +936,39 @@ def compose(spec, lang, used, rng, utext=""):
     if spec.get(f"{lang}_r"):
         return rng.choice(ok(spec[f"{lang}_r"]))
     refl, act, ask = ok(spec[f"{lang}_reflect"]), ok(spec.get(f"{lang}_act", [])), ok(spec.get(f"{lang}_ask", []))
-    # prefer reflections that echo what the user said
     specific = [r for r in refl if slots_in(r)]
     if not refl:
         refl = [x.split("::", 1)[-1] for x in spec[f"{lang}_reflect"] if not slots_in(x)]
-    parts = [rng.choice(specific if specific and rng.random() < 0.75 else refl)]
+    reflect = rng.choice(specific if specific and rng.random() < 0.75 else refl)
     why = ok(spec.get(f"{lang}_why", []))
-    rich = bool(why)  # v2: reflect -> why -> technique -> question
-    if why and rng.random() < 0.85:
-        parts.append(rng.choice(why))
-    if act and rng.random() < (0.9 if rich else 0.6):
-        parts.append(rng.choice(act))
-    if ask and (len(parts) == 1 or rng.random() < (0.8 if rich else 0.65)):
-        q_specific = [q for q in ask if slots_in(q)]
-        parts.append(rng.choice(q_specific if q_specific and rng.random() < 0.7 else ask))
-    return " ".join(parts)
+    tag = spec["tag"]
+    name = spec["name"]
+    P = persona if lang in ("en", "hi") and tag in CORE and name not in SENSITIVE and not os.environ.get("SHORT_REPLIES") else None
+    home = name in HOME.get(tag, ())  # do the per-intent persona lines fit this exact situation?
+    pick = lambda arr, p=1.0: rng.choice(arr) if arr and rng.random() < p else None
+    q_specific = [q for q in ask if slots_in(q)]
+    sit_ask = rng.choice(q_specific if q_specific and rng.random() < 0.7 else ask) if ask else None
+    reason = (REASON if lang == "en" else REASON_HI).get(tag, []) if home else []
+    if P is None:  # neutral voice (sensitive situations, Devanagari, or intents without persona wording)
+        parts = [reflect, pick(why, 0.85), pick(act, 0.9), sit_ask if sit_ask and rng.random() < 0.8 else None]
+    elif P == "therapist":
+        parts = [reflect, pick(VALIDATE[lang], 0.85), pick(why, 0.9), pick(act), pick(reason, 0.6), sit_ask or pick(LISTENER_ASK[lang])]
+    elif P == "friend":
+        opener = (rng.choice(FRIEND_OPEN[tag]) if lang == "en" else rng.choice(FRIEND_OPEN_HI)) if home else reflect
+        parts = [opener, pick(why, 0.8), pick(FRIEND_BRIDGE[lang], 0.7) if act else None, pick(act), pick(reason, 0.4),
+                 sit_ask if sit_ask and rng.random() < 0.4 else rng.choice(FRIEND_ASK[lang])]
+    elif P == "elder":
+        opener = (rng.choice(ELDER_OPEN[tag]) if lang == "en" else rng.choice(ELDER_OPEN_HI)) if home else reflect
+        parts = [opener, pick(why, 0.9), pick(act), pick(reason, 0.4), pick(ELDER_PERSPECTIVE[lang], 0.85),
+                 sit_ask if sit_ask and rng.random() < 0.4 else rng.choice(ELDER_ASK[lang])]
+    elif P == "coach":
+        plan = (COACH_PLAN[tag] if lang == "en" else COACH_PLAN_HI) if home else []
+        parts = [rng.choice(COACH_OPEN[lang]), pick(plan), pick(reason, 0.7), pick(act, 0.35 if plan else 1.0),
+                 pick(why, 0.0 if plan else 0.8), rng.choice(COACH_ASK[lang])]
+    else:  # listener: no advice
+        parts = [reflect, pick(VALIDATE[lang], 0.9), pick(why, 0.85), rng.choice(LISTENER_LINE[lang]),
+                 sit_ask if sit_ask and rng.random() < 0.3 else rng.choice(LISTENER_ASK[lang])]
+    return " ".join(x for x in parts if x)
 
 
 def split_templates(arr, rng):
@@ -826,7 +984,9 @@ def make(split_rng):
     train, test = [], []
     LANGS = [("en", 1.0), ("hi", 0.35), ("dev", 0.12), ("mr", 0.08)]
     WEIGHT = {"greeting": 0.6, "thanks": 0.5, "bye": 0.4, "help": 0.5, "talk": 0.4, "offtopic": 0.35, "high_risk": 0.7,
-              "hopeless": 0.8, "grief": 0.5, "panic": 0.8, "positive": 0.7}
+              "hopeless": 0.8, "grief": 0.5, "panic": 0.8, "positive": 0.7,
+              "parenting": 0.4, "identity": 0.6, "therapy_q": 0.5, "abuse": 0.7, "trauma": 0.7, "substance": 0.6}
+    persona = lambda: rng.choices(PERSONAS, weights=[PERSONA_WEIGHT[p] for p in PERSONAS])[0]
     PER = 1400  # examples per situation at weight 1 (English); other languages scale by their weight
     for name, spec in SIT.items():
         for lang, lw in LANGS:
@@ -843,10 +1003,11 @@ def make(split_rng):
                     used = slots_in(u)
                     user = fill(u, vals)
                     user = noisy(user, rng) if lang in ("en", "hi") else user
-                    reply = fill(compose(spec, lang, used, rng, u), vals)
-                    bucket.append({"user": user, "intent": spec["tag"], "risk": spec["risk"], "reply": reply, "situation": name, "lang": lang})
+                    pr = persona()
+                    reply = fill(compose(spec, lang, used, rng, u, pr), vals)
+                    bucket.append({"user": user, "intent": spec["tag"], "risk": spec["risk"], "reply": reply, "situation": name, "lang": lang, "persona": pr})
     # compositional phrasings (frame x key phrase); held-out combinations go to test
-    for keys, frames, lang, per in ((KEYS, FRAMES_EN, "en", 900), (KEYS_HI, FRAMES_HI, "hi", 350),
+    for keys, frames, lang, per in (({**KEYS, **KEYS_V3}, FRAMES_EN, "en", 900), (KEYS_HI, FRAMES_HI, "hi", 350),
                                     (KEYS_DEV, FRAMES_DEV, "dev", 220), (KEYS_MR, FRAMES_MR, "mr", 220)):
         for name, phrases in keys.items():
             spec = SIT[name]
@@ -865,10 +1026,28 @@ def make(split_rng):
                     if f == "{k}" and lang == "en":
                         user = "i " + user
                     used = slots_in(tmpl)
-                    reply = fill(compose(spec, lang, used, rng, user), vals)
+                    pr = persona()
+                    reply = fill(compose(spec, lang, used, rng, user, pr), vals)
                     bucket.append({"user": noisy(user, rng), "intent": spec["tag"], "risk": spec["risk"], "reply": reply,
-                                   "situation": name, "lang": lang, "kind": "frame"})
+                                   "situation": name, "lang": lang, "kind": "frame", "persona": pr})
 
+    # real questions (CounselChat train split, model/counselchat.py), answered in MindEase's own voices.
+    # Short versions: the title, and the first ~40 words of the question.
+    real = os.path.join(os.path.dirname(HERE), "eval", "data", "counselchat_labeled.jsonl")
+    if os.path.exists(real) and not os.environ.get("NO_REAL"):
+        with open(real, encoding="utf-8") as fh:
+            cc = [json.loads(l) for l in fh]
+        for q in cc:
+            if q["split"] != "train":
+                continue
+            spec = SIT[q["situation"]]
+            msgs = [m for m in (q["title"], " ".join(q["text"].split()[:40])) if m]
+            for _ in range(5):
+                for m in msgs:
+                    pr = persona()
+                    reply = fill(compose(spec, "en", set(), rng, m, pr), {k: rng.choice(v) for k, v in S.items()})
+                    train.append({"user": m, "intent": spec["tag"], "risk": q["risk"], "reply": reply, "situation": q["situation"],
+                                  "lang": "en", "persona": pr, "kind": "real"})
     # follow-ups (always with the previous bot turn as context)
     for name, f in FOLLOW.items():
         for kind in ("yes", "no"):
@@ -880,7 +1059,7 @@ def make(split_rng):
                     prev = fill(prev, {k: rng.choice(v) for k, v in S.items()})
                     reply = rng.choice(f["steps"] if kind == "yes" else f["decline"])
                     bucket.append({"prev": prev, "user": noisy(rng.choice(temps), rng), "intent": f["tag"], "risk": "low",
-                                   "reply": reply, "situation": f"follow_{name}_{kind}", "lang": "en"})
+                                   "reply": reply, "situation": f"follow_{name}_{kind}", "lang": "en", "persona": persona()})
     # In the app there is always a previous bot message (at least the welcome line). Give half of the
     # ordinary examples an unrelated previous reply, so the model learns to use that context only when
     # the message is actually an answer to it (the follow-up examples).

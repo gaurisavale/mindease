@@ -213,6 +213,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .back{display:flex;align-items:center;gap:6px;border:none;background:none;font-size:14px;font-weight:500;padding:6px 4px}
 .apptitle{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .apptitle h2{font-family:var(--f-body);font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+.persona-chip{margin-top:2px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer}
+.persona-chip b{color:var(--accent-text);font-weight:600}
+.persona-chip:hover b{text-decoration:underline}
+.persona-pick{flex:1;overflow:auto;padding:40px 20px 56px}
+.persona-pick .inner{max-width:880px;margin:0 auto}
+.persona-pick h3{font-family:var(--f-head);font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 8px}
+.persona-pick .sub{color:var(--fg-2);margin:0 0 28px;max-width:60ch}
+.persona-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.persona-card{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px 18px 16px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.persona-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.persona-card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.persona-card .who{font-weight:700;font-size:17px;color:var(--fg);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.persona-card .who small{font-size:11px;font-weight:600;color:var(--accent-text);background:var(--accent-soft);padding:2px 8px;border-radius:999px}
+.persona-card .what{color:var(--fg-2);font-size:14px;margin:0}
+.persona-card .eg{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--fg);background:var(--blush-2);border-radius:12px 12px 12px 4px;padding:10px 12px}
+.persona-pick .note{margin-top:20px;font-size:13px;color:var(--muted)}
 .mode{font-family:var(--f-mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--ok-soft);color:var(--ok)}
 .mode.off{background:var(--warn-soft);color:var(--warn)}
 .risk{font-family:var(--f-mono);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;background:var(--bg-2)}
@@ -596,12 +612,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <div id="view-chat" hidden>
   <header class="apphead"><div class="wrap">
     <button class="back" data-back><svg class="ico"><use href="#i-back"/></svg><span class="lbl">Back</span></button>
-    <div class="apptitle"><span class="bot-av"><svg class="ico"><use href="#i-bot"/></svg></span><div><h2>MindEaseChat <span class="mode" id="modeBadge" title="Replies come from an AI model">AI</span></h2><p data-i18n="chatSub">Your wellness companion</p></div></div>
+    <div class="apptitle"><span class="bot-av"><svg class="ico"><use href="#i-bot"/></svg></span><div><h2>MindEaseChat <span class="mode" id="modeBadge" title="Replies come from an AI model">AI</span></h2><button class="persona-chip" id="personaChip" type="button" hidden>Talking with: <b id="personaName">Therapist-style</b> · change</button></div></div>
     <div class="head-actions">
       <button class="btn btn-ghost btn-sm" id="inspectBtn" aria-pressed="false"><svg class="ico"><use href="#i-activity"/></svg><span class="lbl">Inspect pipeline</span></button>
       <a class="btn btn-ghost btn-sm" href="#assess"><svg class="ico"><use href="#i-clip"/></svg><span class="lbl">Take Assessment</span></a>
     </div>
   </div></header>
+  <section class="persona-pick" id="personaPick" hidden aria-labelledby="pickTitle">
+    <div class="inner">
+      <h3 id="pickTitle">Who do you want to talk to?</h3>
+      <p class="sub">MindEase replies in the style you choose. It's the same safe, private model either way, and you can switch any time.</p>
+      <div class="persona-grid" id="personaGrid"></div>
+      <p class="note" id="personaNote"></p>
+    </div>
+  </section>
   <div class="chat-body" id="chatBody">
     <div class="chat-col">
       <div class="msgs" id="msgs" aria-live="polite"><div class="wrap" id="msgList"></div></div>
@@ -707,7 +731,7 @@ function applyLang(l) {
   renderQuick();
   store.set('lang', lang);
 }
-$$('.lang-btn').forEach(b => b.addEventListener('click', () => { applyLang(b.dataset.lang); if (chatStarted) resetChat(); }));
+$$('.lang-btn').forEach(b => b.addEventListener('click', () => { applyLang(b.dataset.lang); if (chatStarted) resetChat(); else if (!$('#personaPick').hidden) showPersonaPick(); }));
 
 /* ---------------- helplines ---------------- */
 const HELPLINES = [
@@ -1030,7 +1054,7 @@ const rot = {};
 function respond(key) { const arr = R[key]; rot[key] = ((rot[key] ?? -1) + 1) % arr.length; return arr[rot[key]]; }
 
 /* ================= CHAT ================= */
-const memory = { name: null, turns: 0, lastIntent: null, moodTrail: [], flow: null, crisisShown: false };
+const memory = { name: null, lang: null, persona: null, turns: 0, lastIntent: null, moodTrail: [], flow: null, crisisShown: false };
 let chatStarted = false, busy = false;
 const msgList = $('#msgList'), msgs = $('#msgs');
 const scrollDown = () => requestAnimationFrame(() => msgs.scrollTop = msgs.scrollHeight);
@@ -1082,10 +1106,48 @@ function doAction(a, silent) {
 }
 function userEcho(label) { bubble('user', label); }
 
+// ---- reply styles ("who do you want to talk to?"): the model is trained with a style token for each
+const PERSONAS = [
+  { id: 'friend', name: 'A friend your age', short: 'Friend', what: 'Casual and real, like texting a friend who gets it.',
+    eg: "Ugh, exam stress is so real, and you're definitely not the only one panicking.", hello: "Heyy, glad you're here! What's going on with you?" },
+  { id: 'elder', name: 'An elder (didi / bhaiya)', short: 'Elder', what: 'Warm perspective and gentle, practical advice.',
+    eg: 'Phases like this feel endless when you\'re in them, but they do pass.', hello: "Hello! Come, sit for a bit. Tell me what's on your mind." },
+  { id: 'therapist', name: 'Therapist-style', short: 'Therapist-style', what: 'Calm and reflective; explains why things happen and suggests one technique.',
+    eg: 'Lying awake trying to sleep often trains your brain to link the bed with being awake and frustrated.', hello: "Hi, I'm MindEase. This is a calm space to talk things through. What's on your mind today?" },
+  { id: 'coach', name: 'A coach', short: 'Coach', what: 'Practical: turns what you\'re facing into small steps you can start today.',
+    eg: 'First, write everything down. Then mark the one thing due soonest.', hello: "Hi! Let's work on whatever's bothering you, one step at a time. What's going on?" },
+  { id: 'listener', name: 'Someone who just listens', short: 'Listener', what: 'No advice unless you ask. Just space to say it.',
+    eg: "I'm not going to rush you with advice; I'm here to listen.", hello: "Hi, I'm here to listen. Take your time, and say as much or as little as you want." },
+];
+function showPersonaPick() {
+  const last = store.get('persona', null);
+  const grid = $('#personaGrid');
+  grid.replaceChildren(...PERSONAS.map(p => {
+    const b = el('button', { class: 'persona-card', type: 'button', 'aria-pressed': String(p.id === last) },
+      el('span', { class: 'who' }, p.name, p.id === last ? el('small', { text: 'Last time' }) : null),
+      el('p', { class: 'what', text: p.what }), el('p', { class: 'eg', text: '\u201C' + p.eg + '\u201D' }));
+    b.addEventListener('click', () => choosePersona(p.id));
+    return b;
+  }));
+  $('#personaNote').textContent = lang === 'en' ? 'Replies in English and Hinglish follow your choice; Hindi and Marathi replies use one calm voice for now.' : 'हिंदी और मराठी में जवाब अभी एक ही शांत आवाज़ में आते हैं; यह चुनाव अंग्रेज़ी और हिंग्लिश जवाबों पर लागू होता है।';
+  $('#personaPick').hidden = false; $('#chatBody').hidden = true; $('#personaChip').hidden = true;
+  grid.querySelector('[aria-pressed="true"]')?.focus() || grid.firstChild?.focus();
+}
+function choosePersona(id) {
+  memory.persona = id; store.set('persona', id);
+  const p = PERSONAS.find(x => x.id === id);
+  $('#personaName').textContent = p.short;
+  $('#personaPick').hidden = true; $('#chatBody').hidden = false; $('#personaChip').hidden = false;
+  resetChat();
+  setTimeout(() => $('#chatInput').focus({ preventScroll: true }), 50);
+}
+$('#personaChip').addEventListener('click', showPersonaPick);
+
 function resetChat() {
   msgList.replaceChildren(); history.length = 0; Object.assign(memory, { turns: 0, lastIntent: null, moodTrail: [], flow: null, crisisShown: false });
   chatStarted = true;
-  botSay({ t: I18N[lang].greet });
+  const p = PERSONAS.find(x => x.id === memory.persona);
+  botSay({ t: lang === 'en' && p ? p.hello : I18N[lang].greet });
 }
 
 /* ---------- CBT thought record flow ---------- */
@@ -1252,38 +1314,99 @@ function normSentence(t, extraName) {
 function vetted(sentence, extraName) {
   if (!gptConfig?.vetted_sentences) return true;
   if (!vettedSet) vettedSet = new Set(gptConfig.vetted_sentences);
-  return vettedSet.has(normSentence(sentence, extraName));
+  return vettedSet.has(normSentence(sentence, extraName)) && langOk(sentence);
 }
+// ---- reply language: the language of the message (or the one the person asked for) -------------------
+const HINGLISH = /\b(hai|hain|nahi|nahin|mujhe|mujhko|mera|meri|mere|kya|kyu|kyun|bahut|bohot|yaar|raha|rahi|rahe|kar|karna|karu|karun|karte|karti|ho|hoon|hu|tha|thi|aaj|kal|aajkal|sab|kuch|koi|lagta|lagti|lag|ghar|dil|dimaag|neend|padhai|bhi|aur|toh|ki|ke|ka|se|ko|mein|nhi|accha|acha|achha|thoda|zyada|ek|dost|baat|gaya|gayi|gaye|aata|aati|rona|raat|bhar|hota|hoti|abhi|bas|pata|chahiye|sakta|sakti|apna|apni|kaise|kyunki|lekin|matlab|gussa|jaagta|jaagti|yaad|mann|papa|mummy|ne|diya|kiya|liya)\b/gi;
+function detectLang(t) {
+  if (/[ऀ-ॿ]/.test(t)) return /(आहे|नाही|मला|वाटत|खूप|काय|माझ|तुम्ही|झाल|करू)/.test(t) ? 'mr' : 'dev';
+  const words = (t.toLowerCase().match(/[a-z]+/g) || []).length;
+  const hits = (t.match(HINGLISH) || []).length;
+  return hits >= 2 || (words && hits / words >= 0.3) ? 'hi' : 'en';
+}
+// "english", "in english please", "hindi mein bolo", "मराठी" -> a language request rather than a message
+function languageRequest(t) {
+  const x = t.trim().toLowerCase();
+  if (x.split(/\s+/).length > 6) return null;
+  if (/\b(engl\w*|inglis\w*|eng)\b/.test(x)) return 'en';
+  if (/\b(hindi|hinglish)\b/.test(x)) return 'hi';
+  if (/हिंदी|हिन्दी/.test(x)) return 'dev';
+  if (/\bmarathi\b|मराठी/.test(x)) return 'mr';
+  return null;
+}
+const LANG_OK = { en: 'Sure, I\'ll reply in English from now on.', hi: 'Theek hai, ab main Hinglish mein baat karunga.', dev: 'ठीक है, अब मैं हिंदी में बात करूँगा।', mr: 'ठीक आहे, आता मी मराठीत बोलेन.' };
+const LANG_NAME = { en: 'English', hi: 'Hinglish', dev: 'Hindi', mr: 'Marathi' };
+let wantLang = null; // read by vetted(): sentences must have been written for this language
+let vettedLang = null;
+function langOk(sentence) {
+  if (!wantLang || !gptConfig?.vetted_langs) return true;
+  if (!vettedLang) vettedLang = new Map(gptConfig.vetted_sentences.map((x, i) => [x, gptConfig.vetted_langs[i].split(',')]));
+  const langs = vettedLang.get(normSentence(sentence, memory.name));
+  return !langs || langs.includes(wantLang);
+}
+
 async function localReply() {
   const [gpt, clf] = await Promise.all([loadGPT(), loadClassifier().catch(() => null)]);
   gptConfig = gpt.config;
-  const user = history[history.length - 1].content;
-  const prev = [...history].reverse().find((m, i) => i > 0 && m.role === 'assistant')?.content || '';
+  let user = history[history.length - 1].content;
+  let prev = [...history].reverse().find((m, i) => i > 0 && m.role === 'assistant')?.content || '';
+  // a request to switch language: remember it and answer the previous message again in that language
+  const asked = languageRequest(user);
+  let prefix = '';
+  if (asked) {
+    memory.lang = asked;
+    prefix = LANG_OK[asked];
+    const earlier = history.slice(0, -1).filter(m => m.role === 'user');
+    if (!earlier.length) return { type: 'reply', reply: prefix + (asked === 'en' ? ' What\'s on your mind?' : ''), intent: 'general', risk_level: 'none', suggestions: [], source: 'llm', model: 'language switch', latency_ms: 0, trace: { checks: [{ name: `language set to ${LANG_NAME[asked]}`, ok: true }], gpt: null } };
+    user = earlier[earlier.length - 1].content;
+    const i = history.lastIndexOf(earlier[earlier.length - 1]);
+    prev = [...history.slice(0, i)].reverse().find(m => m.role === 'assistant')?.content || '';
+  }
+  const lang = memory.lang && !/[ऀ-ॿ]/.test(user) ? memory.lang : detectLang(user);
+  // the model tends to answer in the previous turn's language, so a previous turn in another language is dropped
+  if (prev && detectLang(prev) !== lang) prev = '';
   const t0 = performance.now();
   // 1. classifier on the message  2. GPT writes the reply for the classifier's intent, at the higher of the two risk votes
   const tc = performance.now();
   const cls = clf ? clf.predict(user) : null;
   const clfMs = performance.now() - tc;
-  const out = gpt.generate({ prev, user, intent: cls?.intent.label, risk: own => maxRisk(own, cls?.risk.label) });
-  const trace = { classifier: cls && { ...cls, ms: clfMs }, gpt: { intent: out.modelIntent, risk: out.modelRisk, raw: out.reply, tokens: out.tokensOut, ms: out.ms, firstTokenMs: out.firstTokenMs }, checks: [] };
+  // 3. up to 4 tries for a reply whose sentences are in the right language and pass the filters
+  // 3. generate; if filters leave a short reply (< 35 words), try again (up to 3 tries) and keep the longest.
+  //    A reply in the wrong language or an empty one gets a 4th try.
+  let out, text, before, reply, tries = 0, wrongLang = 0;
+  const sentsOf = t => t ? t.split(/(?<=[.?!।])\s+/).filter(Boolean) : [];
+  const words = t => (t || '').split(/\s+/).filter(Boolean).length;
+  let best = null;
+  do {
+    tries++;
+    const o = gpt.generate({ prev, user, persona: memory.persona || 'therapist', intent: cls?.intent.label, risk: own => maxRisk(own, cls?.risk.label) });
+    if (o.risk === 'high') { best = { out: o, text: HIGH_RISK_TEXT, before: HIGH_RISK_TEXT, reply: HIGH_RISK_TEXT, wrongLang: 0 }; break; }
+    const t = gpt.confident(o);
+    const b = t.replace(/\s+/g, ' ').trim();
+    wantLang = null;
+    const reviewed = sentsOf(b).filter(x => vetted(x, memory.name));
+    wantLang = lang;
+    const wl = reviewed.filter(x => !langOk(x)).length;
+    const r = ground(b, user + ' ' + prev, gpt.config.slots);
+    wantLang = null;
+    if (!best || words(r) > words(best.reply)) best = { out: o, text: t, before: b, reply: r, wrongLang: wl };
+  } while ((tries < 3 && words(best.reply) < 35) || (tries < 4 && best.reply.length < 12));
+  ({ out, text, before, reply, wrongLang } = best);
+  const trace = { persona: memory.persona || 'therapist', classifier: cls && { ...cls, ms: clfMs }, gpt: { intent: out.modelIntent, risk: out.modelRisk, raw: out.reply, tokens: out.tokensOut, ms: out.ms, firstTokenMs: out.firstTokenMs }, checks: [] };
   const check = (name, ok, note) => trace.checks.push({ name, ok, note });
-  // 3. output filters. High risk: never rely on generated wording; fixed message + the full helpline card.
-  let text;
-  if (out.risk === 'high') { text = HIGH_RISK_TEXT; check('high risk → fixed safe message', false, 'generated text discarded'); }
+  if (out.risk === 'high') check('high risk → fixed safe message', false, 'generated text discarded');
   else {
-    text = gpt.confident(out);
-    const cut = out.reply.split(/(?<=[.?!।])\s+/).length - (text ? text.split(/(?<=[.?!।])\s+/).length : 0);
+    const cut = sentsOf(out.reply).length - sentsOf(text).length;
     check('confidence cut (p < 0.12)', cut === 0, cut ? `dropped ${cut} sentence${cut > 1 ? 's' : ''}` : 'kept all');
-  }
-  const before = text.replace(/\s+/g, ' ').trim();
-  const reply = ground(before, user + ' ' + prev, gpt.config.slots);
-  if (out.risk !== 'high') {
-    const sents = t => t ? t.split(/(?<=[.?!।])\s+/).length : 0;
-    const unvetted = before.split(/(?<=[.?!।])\s+/).filter(x => x && !vetted(x, memory.name)).length;
+    const unvetted = sentsOf(before).filter(x => !vetted(x, memory.name)).length;
     check('vetted sentences only', unvetted === 0, unvetted ? `dropped ${unvetted} sentence${unvetted > 1 ? 's' : ''} not written for MindEase` : 'every sentence is a reviewed one');
-    const other = sents(before) - unvetted - sents(reply);
+    check(`reply language: ${LANG_NAME[lang]}`, wrongLang === 0, wrongLang ? `dropped ${wrongLang} sentence${wrongLang > 1 ? 's' : ''} in another language` : 'all sentences match');
+    check('length ≥ 35 words (regenerates up to 3 times)', words(reply) >= 35, `${words(reply)} words, ${tries} ${tries > 1 ? 'tries' : 'try'}`);
+    const other = sentsOf(before).length - unvetted - wrongLang - sentsOf(reply).length;
     check('grounding (names, details)', other <= 0, other > 0 ? 'removed unsupported detail' : 'nothing unsupported');
   }
+  // re-answering an earlier message in a new language can fail (the model answers in the message's own language)
+  if (prefix) reply = reply.length >= 12 ? prefix + ' ' + reply : prefix + ({ en: ' Could you tell me again what\'s going on?', hi: ' Ek baar phir batao, kya chal raha hai?', dev: ' एक बार फिर बताइए, क्या चल रहा है?', mr: ' पुन्हा एकदा सांगा, काय चाललंय?' })[memory.lang];
   check('length ≥ 12, no <unk>', reply.length >= 12 && !reply.includes('<unk>'));
   check('blocked words', !BLOCKED_OUTPUT.test(reply));
   check('crisis rules on output', !CRISIS.some(rx => rx.test(normalize(reply))));
@@ -1405,7 +1528,7 @@ function traceView(t) {
   if (C) parts.push(
     el('div', { class: 'i-lbl' }, 'TF-IDF + LR · intent', el('span', { text: `${C.nFeatures} active features · ${C.ms.toFixed(1)} ms` })), ...bars(C.intent.probs, 3),
     el('div', { class: 'i-lbl' }, 'TF-IDF + LR · risk'), ...bars(C.risk.probs, 4));
-  parts.push(el('div', { class: 'mem', text: `GPT's own tags: <i:${t.gpt.intent}> <r:${t.gpt.risk}>` + (C ? `\nused: intent from classifier, risk = max(classifier, GPT)` : '') +
+  if (t.gpt) parts.push(el('div', { class: 'mem', text: `reply style: <p:${t.persona || 'therapist'}>\n` + `GPT's own tags: <i:${t.gpt.intent}> <r:${t.gpt.risk}>` + (C ? `\nused: intent from classifier, risk = max(classifier, GPT)` : '') +
     `\nfirst token: ${t.gpt.firstTokenMs.toFixed(0)} ms · ${t.gpt.tokens} tokens in ${t.gpt.ms.toFixed(0)} ms\n\nraw output:\n${t.gpt.raw}` }));
   parts.push(el('div', { class: 'i-lbl' }, 'Output filters'), ...t.checks.map(c => el('div', { class: 'flag ' + (c.ok ? 'pass' : 'hit'), style: 'display:flex;font-size:12px;padding:4px 8px', text: (c.ok ? '✓ ' : '✗ ') + c.name + (c.note ? ': ' + c.note : '') })));
   return parts;
@@ -1524,7 +1647,7 @@ function route() {
   const changed = v !== currentView; currentView = v;
   $('#view-home').hidden = v !== 'home'; $('#view-assess').hidden = v !== 'assess'; $('#view-chat').hidden = v !== 'chat';
   document.body.classList.toggle('app-mode', v === 'chat');
-  if (v === 'chat') { if (ENGINE !== 'llm') { loadGPT().catch(() => {}); loadClassifier().catch(() => {}); } if (!chatStarted) resetChat(); setInspect(store.get('inspect', innerWidth > 1100)); setTimeout(() => $('#chatInput').focus({ preventScroll: true }), 50); scrollDown(); }
+  if (v === 'chat') { if (ENGINE !== 'llm') { loadGPT().catch(() => {}); loadClassifier().catch(() => {}); } if (!chatStarted) showPersonaPick(); setInspect(store.get('inspect', innerWidth > 1100)); setTimeout(() => $('#chatInput').focus({ preventScroll: true }), 50); scrollDown(); }
   if (v === 'assess' && changed && !aState) renderConditions();
   if (v === 'home') {
     if (HOME_ANCHORS.includes(h)) requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView());

@@ -1,0 +1,42 @@
+{
+ "therapist": {
+  "n": 403,
+  "words_median": 61,
+  "words_p10": 38,
+  "over_40_words_pct": 87.3,
+  "follows_style_pct": 99.8,
+  "gives_technique_pct": 79.2
+ },
+ "friend": {
+  "n": 400,
+  "words_median": 59.0,
+  "words_p10": 37,
+  "over_40_words_pct": 89.2,
+  "follows_style_pct": 100.0,
+  "gives_technique_pct": 79.2
+ },
+ "elder": {
+  "n": 402,
+  "words_median": 68.0,
+  "words_p10": 44,
+  "over_40_words_pct": 92.3,
+  "follows_style_pct": 100.0,
+  "gives_technique_pct": 83.8
+ },
+ "coach": {
+  "n": 401,
+  "words_median": 53,
+  "words_p10": 39,
+  "over_40_words_pct": 88.5,
+  "follows_style_pct": 100.0,
+  "gives_technique_pct": 87.3
+ },
+ "listener": {
+  "n": 403,
+  "words_median": 54,
+  "words_p10": 36,
+  "over_40_words_pct": 87.3,
+  "follows_style_pct": 100.0,
+  "gives_technique_pct": 11.9
+ }
+}

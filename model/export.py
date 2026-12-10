@@ -23,7 +23,7 @@ import re
 
 from build_dataset import SIT
 from build_dataset import S as SLOTS
-from tokenizer import BPE, INTENTS, RISKS
+from tokenizer import BPE, INTENTS, RISKS, PERSONAS
 from train import ART, DATA, GPT, encode_row, evaluate, load
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +37,10 @@ PARITY_PROMPTS = [
     {"user": "bahut stress hai yaar"},
     {"user": "hi, i'm Riya"},
     {"prev": "Want me to guide you through a slow breath?", "user": "yes please"},
+    {"user": "i feel so lonely in my hostel", "persona": "friend"},
+    {"user": "i have exams next week and i haven't started", "persona": "coach"},
+    {"user": "my parents keep comparing me to my cousin", "persona": "elder"},
+    {"user": "i feel guilty about what i said to my friend", "persona": "listener"},
 ]
 
 
@@ -55,7 +59,7 @@ def quantize_(model):
 
 
 @torch.no_grad()
-def greedy(model, tok, prompt, max_new=150):
+def greedy(model, tok, prompt, max_new=180):
     sp = tok.id
     seq, n = encode_row(tok, {**prompt, "intent": "greeting", "risk": "none", "reply": ""}, model.block)
     ids = seq[:n]  # up to and including <bot>
@@ -97,14 +101,25 @@ def norm_sentence(t):
     return t.strip()
 
 
-def vetted_sentences():
-    out = set()
+def vetted_bank():
+    """Normalised sentence -> languages it was written for (en, hi = Hinglish, dev = Hindi, mr = Marathi)."""
+    out = {}
     with open(os.path.join(DATA, "train.jsonl"), encoding="utf-8") as fh:
         for line in fh:
-            for x in re.split(r"(?<=[.?!।])\s+", json.loads(line)["reply"]):
+            r = json.loads(line)
+            for x in re.split(r"(?<=[.?!।])\s+", r["reply"]):
                 if x.strip():
-                    out.add(norm_sentence(x))
-    return sorted(out)
+                    out.setdefault(norm_sentence(x), set()).add(r["lang"])
+    return out
+
+
+def vetted_sentences():
+    return sorted(vetted_bank())
+
+
+def vetted_langs():
+    bank = vetted_bank()
+    return [",".join(sorted(bank[k])) for k in sorted(bank)]
 
 
 def main():
@@ -147,7 +162,7 @@ def main():
         json.dump(metrics, fh, indent=1)
 
     config = {"name": "MindEase-GPT", "params": metrics["params"], "cfg": cfg, "tensors": entries,
-              "intents": INTENTS, "risks": RISKS, "bytes": len(blob),
+              "intents": INTENTS, "risks": RISKS, "personas": PERSONAS, "bytes": len(blob),
               "test": {k: round(test[k], 4) for k in ("loss", "ppl", "intent_acc", "risk_acc")},
               "train_examples": metrics["train_examples"],
               # specifics the model may mention; the app drops any it uses that the person never said
@@ -158,7 +173,8 @@ def main():
               # every sentence written for the training replies, with specifics (names, subjects, exams...) replaced by
               # {slot}; the app shows a generated sentence only if its normalised form is in this list
               "norm_values": NORM,
-              "vetted_sentences": vetted_sentences()}
+              "vetted_sentences": vetted_sentences(),
+              "vetted_langs": vetted_langs()}
     with open(os.path.join(OUT, "config.json"), "w") as fh:
         json.dump(config, fh, indent=1)
     shutil.copy(os.path.join(ART, "tokenizer.json"), os.path.join(OUT, "tokenizer.json"))

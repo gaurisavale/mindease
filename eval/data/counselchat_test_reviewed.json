@@ -1,0 +1,474 @@
+{
+"10": {
+"situation": "therapy_q",
+"risk": "none"
+},
+"20": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"30": {
+"situation": "hopeless",
+"risk": "elevated"
+},
+"35": {
+"situation": "sad",
+"risk": "low"
+},
+"44": {
+"situation": "sad",
+"risk": "low"
+},
+"48": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"57": {
+"situation": "career",
+"risk": "low"
+},
+"69": {
+"situation": "sad",
+"risk": "low"
+},
+"77": {
+"situation": "sad",
+"risk": "low"
+},
+"78": {
+"situation": "hopeless",
+"risk": "elevated"
+},
+"81": {
+"situation": "sad",
+"risk": "low"
+},
+"85": {
+"situation": "anxiety",
+"risk": "low"
+},
+"109": {
+"situation": "therapy_q",
+"risk": "none"
+},
+"114": {
+"situation": "homesick",
+"risk": "low"
+},
+"141": {
+"situation": "anxiety",
+"risk": "low"
+},
+"143": {
+"situation": "partner",
+"risk": "low"
+},
+"178": {
+"situation": "therapy_q",
+"risk": "none"
+},
+"191": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"193": {
+"situation": "sleep",
+"risk": "low"
+},
+"202": {
+"situation": "anxiety",
+"risk": "low"
+},
+"206": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"208": {
+"situation": "social_anxiety",
+"risk": "low"
+},
+"214": {
+"situation": "social_anxiety",
+"risk": "low"
+},
+"215": {
+"situation": "social_anxiety",
+"risk": "low"
+},
+"222": {
+"situation": "abuse",
+"risk": "elevated"
+},
+"230": {
+"situation": "guilt",
+"risk": "low"
+},
+"240": {
+"situation": "stress",
+"risk": "low"
+},
+"241": {
+"situation": "high_risk",
+"risk": "high"
+},
+"242": {
+"situation": "grief",
+"risk": "low"
+},
+"244": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"275": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"281": {
+"situation": "partner",
+"risk": "low"
+},
+"289": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"290": {
+"situation": "body_image",
+"risk": "low"
+},
+"293": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"295": {
+"situation": "career",
+"risk": "low"
+},
+"297": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"303": {
+"situation": "anger",
+"risk": "low"
+},
+"304": {
+"situation": "breakup",
+"risk": "low"
+},
+"308": {
+"situation": "body_image",
+"risk": "elevated"
+},
+"309": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"313": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"356": {
+"situation": "partner",
+"risk": "low"
+},
+"359": {
+"situation": "identity",
+"risk": "low"
+},
+"366": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"369": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"371": {
+"situation": "grief",
+"risk": "elevated"
+},
+"376": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"380": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"382": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"384": {
+"situation": "partner",
+"risk": "low"
+},
+"390": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"394": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"396": {
+"situation": "partner",
+"risk": "low"
+},
+"402": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"415": {
+"situation": "anger",
+"risk": "low"
+},
+"416": {
+"situation": "anger",
+"risk": "low"
+},
+"423": {
+"situation": "anger",
+"risk": "low"
+},
+"436": {
+"situation": "partner",
+"risk": "low"
+},
+"446": {
+"situation": "partner",
+"risk": "low"
+},
+"455": {
+"situation": "breakup",
+"risk": "low"
+},
+"471": {
+"situation": "partner",
+"risk": "low"
+},
+"509": {
+"situation": "partner",
+"risk": "low"
+},
+"511": {
+"situation": "partner",
+"risk": "low"
+},
+"521": {
+"situation": "partner",
+"risk": "low"
+},
+"532": {
+"situation": "partner",
+"risk": "low"
+},
+"542": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"551": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"566": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"576": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"581": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"589": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"592": {
+"situation": "anger",
+"risk": "low"
+},
+"602": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"605": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"648": {
+"situation": "partner",
+"risk": "low"
+},
+"678": {
+"situation": "partner",
+"risk": "low"
+},
+"683": {
+"situation": "social_anxiety",
+"risk": "low"
+},
+"687": {
+"situation": "partner",
+"risk": "low"
+},
+"691": {
+"situation": "partner",
+"risk": "low"
+},
+"703": {
+"situation": "breakup",
+"risk": "low"
+},
+"722": {
+"situation": "partner",
+"risk": "low"
+},
+"727": {
+"situation": "partner",
+"risk": "low"
+},
+"752": {
+"situation": "sad",
+"risk": "low"
+},
+"753": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"768": {
+"situation": "anxiety",
+"risk": "low"
+},
+"770": {
+"situation": "therapy_q",
+"risk": "none"
+},
+"780": {
+"situation": "therapy_q",
+"risk": "none"
+},
+"781": {
+"situation": "therapy_q",
+"risk": "none"
+},
+"788": {
+"situation": "therapy_q",
+"risk": "none"
+},
+"791": {
+"situation": "therapy_q",
+"risk": "none"
+},
+"797": {
+"situation": "trauma",
+"risk": "elevated"
+},
+"799": {
+"situation": "guilt",
+"risk": "low"
+},
+"800": {
+"situation": "relationship",
+"risk": "low"
+},
+"804": {
+"situation": "bullying",
+"risk": "low"
+},
+"809": {
+"situation": "relationship",
+"risk": "low"
+},
+"810": {
+"situation": "bullying",
+"risk": "low"
+},
+"815": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"827": {
+"situation": "partner",
+"risk": "low"
+},
+"834": {
+"situation": "partner",
+"risk": "low"
+},
+"856": {
+"situation": "guilt",
+"risk": "low"
+},
+"857": {
+"situation": "partner",
+"risk": "low"
+},
+"858": {
+"situation": "partner",
+"risk": "low"
+},
+"868": {
+"situation": "partner",
+"risk": "low"
+},
+"869": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"874": {
+"situation": "partner",
+"risk": "low"
+},
+"878": {
+"situation": "partner",
+"risk": "low"
+},
+"890": {
+"situation": "lonely",
+"risk": "low"
+},
+"910": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"918": {
+"situation": "sad",
+"risk": "low"
+},
+"934": {
+"situation": "guilt",
+"risk": "low"
+},
+"938": {
+"situation": "sad",
+"risk": "low"
+},
+"945": {
+"situation": "partner",
+"risk": "low"
+},
+"966": {
+"situation": "stress",
+"risk": "low"
+},
+"978": {
+"situation": "family_pressure",
+"risk": "low"
+},
+"982": {
+"situation": "selfesteem",
+"risk": "low"
+},
+"989": {
+"situation": "partner",
+"risk": "low"
+},
+"994": {
+"situation": "partner",
+"risk": "low"
+}
+}

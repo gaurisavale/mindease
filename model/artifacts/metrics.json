@@ -1,8 +1,8 @@
 {
- "params": 1502400,
+ "params": 1512640,
  "config": {
   "vocab_size": 1400,
-  "block": 256,
+  "block": 320,
   "n_layer": 4,
   "n_head": 4,
   "d": 160,
@@ -18,121 +18,121 @@
   "seed": 1337,
   "eval_every": 500
  },
- "train_examples": 78857,
- "test_examples": 7323,
+ "train_examples": 98007,
+ "test_examples": 8574,
  "test": {
-  "loss": 0.15882476265797643,
-  "ppl": 1.1721325272940872,
-  "intent_acc": 0.8973098456916564,
-  "risk_acc": 0.9911238563430288,
-  "intent_acc_unique": 0.9039897589076168,
-  "unique_messages": 4687,
+  "loss": 0.1009439709996105,
+  "ppl": 1.1062146599254377,
+  "intent_acc": 0.8693725215768603,
+  "risk_acc": 0.9784231397247493,
+  "intent_acc_unique": 0.8683820807108479,
+  "unique_messages": 5402,
   "per_intent": {
-   "academic": 0.882,
-   "anger": 0.46,
-   "anxiety": 0.995,
-   "bye": 0.986,
-   "greeting": 0.773,
-   "help": 0.108,
-   "lonely": 0.994,
-   "positive": 0.918,
-   "relationship": 0.822,
-   "sad": 0.94,
-   "selfesteem": 0.967,
-   "sleep": 0.997,
-   "stress": 0.988,
-   "talk": 0.286,
+   "academic": 0.793,
+   "anger": 0.727,
+   "anxiety": 0.953,
+   "bye": 0.757,
+   "greeting": 0.986,
+   "help": 0.306,
+   "lonely": 0.991,
+   "positive": 0.866,
+   "relationship": 0.885,
+   "sad": 0.951,
+   "selfesteem": 0.875,
+   "sleep": 0.994,
+   "stress": 0.764,
+   "talk": 0.457,
    "thanks": 1.0
   }
  },
  "curve": [
   {
    "step": 500,
-   "train_loss": 0.23816446959972382,
-   "loss": 0.15264158527223382,
-   "intent_acc": 0.78625,
-   "risk_acc": 0.9825
+   "train_loss": 0.40982410311698914,
+   "loss": 0.2532710450383391,
+   "intent_acc": 0.53625,
+   "risk_acc": 0.92375
   },
   {
    "step": 1000,
-   "train_loss": 0.1423192024230957,
-   "loss": 0.08891527105554903,
-   "intent_acc": 0.9325,
-   "risk_acc": 0.99625
+   "train_loss": 0.21754175424575806,
+   "loss": 0.1392589212269849,
+   "intent_acc": 0.835,
+   "risk_acc": 0.96625
   },
   {
    "step": 1500,
-   "train_loss": 0.1018914207816124,
-   "loss": 0.07423231473323606,
-   "intent_acc": 0.965,
-   "risk_acc": 0.9975
+   "train_loss": 0.1636485457420349,
+   "loss": 0.10358053935616754,
+   "intent_acc": 0.9025,
+   "risk_acc": 0.985
   },
   {
    "step": 2000,
-   "train_loss": 0.10595571249723434,
-   "loss": 0.06609134141402138,
-   "intent_acc": 0.97875,
-   "risk_acc": 0.99875
+   "train_loss": 0.11137325316667557,
+   "loss": 0.09196204629745681,
+   "intent_acc": 0.93,
+   "risk_acc": 0.9925
   },
   {
    "step": 2500,
-   "train_loss": 0.05587409436702728,
-   "loss": 0.058231251720846665,
-   "intent_acc": 0.99,
-   "risk_acc": 0.9975
+   "train_loss": 0.10056045651435852,
+   "loss": 0.07964998641672673,
+   "intent_acc": 0.9425,
+   "risk_acc": 0.9925
   },
   {
    "step": 3000,
-   "train_loss": 0.06309257447719574,
-   "loss": 0.054067640987447034,
-   "intent_acc": 0.99625,
+   "train_loss": 0.0896030142903328,
+   "loss": 0.07387228394435587,
+   "intent_acc": 0.96375,
    "risk_acc": 0.9975
   },
   {
    "step": 3500,
-   "train_loss": 0.06044704094529152,
-   "loss": 0.05049151086419548,
-   "intent_acc": 0.9975,
-   "risk_acc": 1.0
-  },
-  {
-   "step": 4000,
-   "train_loss": 0.037824489176273346,
-   "loss": 0.04746773059493903,
-   "intent_acc": 0.99625,
+   "train_loss": 0.07970098406076431,
+   "loss": 0.06657640509804406,
+   "intent_acc": 0.96875,
    "risk_acc": 0.99875
   },
   {
+   "step": 4000,
+   "train_loss": 0.06713040173053741,
+   "loss": 0.0634399154892815,
+   "intent_acc": 0.97125,
+   "risk_acc": 0.9975
+  },
+  {
    "step": 4500,
-   "train_loss": 0.04792710021138191,
-   "loss": 0.04706987230919805,
-   "intent_acc": 0.99625,
-   "risk_acc": 1.0
+   "train_loss": 0.05788375064730644,
+   "loss": 0.061717248438535564,
+   "intent_acc": 0.97375,
+   "risk_acc": 0.9975
   }
  ],
- "minutes": 74.5,
+ "minutes": 114.8,
  "test_quantized": {
-  "loss": 0.15891489069773196,
-  "ppl": 1.1722381740619026,
-  "intent_acc": 0.8975829578041786,
-  "risk_acc": 0.9911238563430288,
-  "intent_acc_unique": 0.9044164710902496,
-  "unique_messages": 4687,
+  "loss": 0.10102034046398646,
+  "ppl": 1.1062991441724683,
+  "intent_acc": 0.8679729414508981,
+  "risk_acc": 0.9781898763704222,
+  "intent_acc_unique": 0.8683820807108479,
+  "unique_messages": 5402,
   "per_intent": {
-   "academic": 0.882,
-   "anger": 0.463,
-   "anxiety": 0.995,
-   "bye": 0.986,
-   "greeting": 0.773,
-   "help": 0.108,
-   "lonely": 0.994,
-   "positive": 0.921,
-   "relationship": 0.823,
-   "sad": 0.939,
-   "selfesteem": 0.967,
-   "sleep": 0.997,
-   "stress": 0.988,
-   "talk": 0.286,
+   "academic": 0.779,
+   "anger": 0.727,
+   "anxiety": 0.954,
+   "bye": 0.757,
+   "greeting": 0.986,
+   "help": 0.306,
+   "lonely": 0.991,
+   "positive": 0.869,
+   "relationship": 0.882,
+   "sad": 0.954,
+   "selfesteem": 0.875,
+   "sleep": 0.994,
+   "stress": 0.764,
+   "talk": 0.4,
    "thanks": 1.0
   }
  }

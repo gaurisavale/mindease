@@ -16,7 +16,8 @@ SPECIAL = ["<pad>", "<unk>", "<prev>", "<user>", "<bot>", "<end>"]
 INTENTS = ["greeting", "anxiety", "stress", "academic", "sleep", "sad", "lonely", "anger", "relationship",
            "selfesteem", "positive", "thanks", "bye", "help", "talk"]
 RISKS = ["none", "low", "elevated", "high"]
-TAGS = [f"<i:{i}>" for i in INTENTS] + [f"<r:{r}>" for r in RISKS]
+PERSONAS = ["therapist", "friend", "elder", "coach", "listener"]  # reply styles, see personas.py
+TAGS = [f"<i:{i}>" for i in INTENTS] + [f"<r:{r}>" for r in RISKS] + [f"<p:{p}>" for p in PERSONAS]
 
 
 class BPE:
