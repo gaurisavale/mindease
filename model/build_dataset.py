@@ -20,7 +20,8 @@ model generalises to new wording, not whether it memorised sentences.
 """
 from __future__ import annotations
 
-from personas import (CORE, HOME, SENSITIVE, COACH_ASK, COACH_OPEN, COACH_PLAN, COACH_PLAN_HI, ELDER_ASK, ELDER_OPEN, ELDER_OPEN_HI,
+from personas import (reasons_for, AGES, AGE_WEIGHT, AGE_TALK, AGE_CHILDLINE, AGE_BACKUP, SIBLING_OPEN, SIBLING_OPEN_HI, SIBLING_STRAIGHT, SIBLING_ASK,
+                      CORE, HOME, SENSITIVE, COACH_ASK, COACH_OPEN, COACH_PLAN, COACH_PLAN_HI, ELDER_ASK, ELDER_OPEN, ELDER_OPEN_HI,
                       ELDER_PERSPECTIVE, FRIEND_ASK, FRIEND_BRIDGE, FRIEND_OPEN, FRIEND_OPEN_HI, LISTENER_ASK, LISTENER_LINE,
                       PERSONA_WEIGHT, PERSONAS, REASON, REASON_HI, VALIDATE)
 import json
@@ -732,8 +733,37 @@ sit("therapy_q", "help", "none",
     hi_r=["Agar koi baat hafton se pareshaan kar rahi hai, toh counsellor se milna achha idea hai. College counselling centre se shuru karo, "
           "ya " + TOLL + " se guidance le sakte ho. Kya cheez tumhe iske baare mein sochne pe majboor kar rahi hai?"])
 
+# Messages that only name a topic ("my frinds", "exams"): ask what is going on instead of guessing a situation.
+sit("vague_people", "relationship",
+    en_u=["my friends", "my frnds", "my frinds", "friends", "my best friend", "its about my friends", "problem with friends", "my parents",
+          "my family", "family stuff", "my mom", "my dad", "my bf", "my gf", "my boyfriend", "my girlfriend", "my partner", "my roommate",
+          "about my friend", "my friend group", "my sister", "my brother"],
+    en_r=["friend|frnd|frind::Friends can be the best part of life and also the most confusing. Whatever's going on, I'm glad you brought it up, and we can go through it at your pace. What's been happening with your friends lately?",
+          "friend|frnd|frind::Something with your friends is on your mind, and that can really take up space. I'd like to understand it properly before saying anything. What happened, or what's been bothering you about them?",
+          "parent|family|mom|dad|sister|brother::Family can be comforting and stressful at the same time, often on the same day. I'd like to understand what's going on before saying anything. What's been happening at home?",
+          "parent|family|mom|dad|sister|brother::Things at home can affect everything else, so I'm glad you mentioned it. You can tell me as much or as little as you like. What's been going on with them?",
+          "bf|gf|boyfriend|girlfriend|partner::Relationships can bring a lot of feelings at once, and it's okay if it's hard to explain. I'd like to understand it before saying anything. What's been happening between you two?",
+          "roommate::Living closely with someone can make small things feel big. I'd like to understand what's going on before suggesting anything. What's been happening with your roommate?"],
+    hi_u=["mere dost", "dosto ka", "ghar wale", "mere parents", "mera bf", "meri gf", "dost log"],
+    hi_r=["dost::Dosto ki baatein kabhi kabhi bahut uljhan wali hoti hain. Pehle theek se samajhna chahunga, phir kuch kahunga. Dosto ke saath kya ho raha hai?",
+          "ghar|parents::Ghar ki baatein sab cheezon pe asar karti hain, achha kiya jo bataya. Aaram se batao, ghar pe kya chal raha hai?",
+          "bf|gf::Rishton mein ek saath bahut saari feelings aati hain. Pehle samajhna chahunga, tum dono ke beech kya ho raha hai?"])
+sit("vague_study", "academic",
+    en_u=["exams", "my exams", "college", "studies", "my studies", "my grades", "results", "board exams", "my marks", "school", "assignments", "placements"],
+    en_r=["Studies can quietly take over everything, so I'm glad you said something. I'd like to understand what's weighing on you before suggesting anything. What's going on with it right now: the work itself, the pressure, or something else?",
+          "That's a big part of life right now, and it makes sense it's on your mind. Tell me a bit more so I don't guess wrong. What's been the hardest part about it lately?"],
+    hi_u=["padhai", "exams", "college ka", "mere marks", "results"],
+    hi_r=["Padhai kabhi kabhi sab kuch le leti hai, achha kiya jo bataya. Andaza lagane se pehle samajhna chahunga. Abhi sabse zyada kya pareshaan kar raha hai?"])
+sit("vague_work", "stress",
+    en_u=["work", "my job", "my boss", "office", "my internship", "work stuff"],
+    en_r=["Work can take up a lot of headspace, even after hours. I'd like to understand what's going on before suggesting anything. What's been happening at work?",
+          "That sounds like it's been on your mind. Tell me a bit more so I can actually help rather than guess. What's the part of it that's bothering you most?"],
+    hi_u=["kaam", "office ka", "mera boss"],
+    hi_r=["Kaam dimaag mein bahut jagah le leta hai. Pehle samajhna chahunga, kaam pe kya ho raha hai?"])
+
 KEYS_V3 = {
-    "guilt": ["feel guilty", "can't forgive myself", "feel like i let everyone down", "feel bad about what i did"],
+    "guilt": ["feel guilty", "feel guilt", "can't forgive myself", "feel like i let everyone down", "feel bad about what i did",
+              "feel guilty and like everything i do goes wrong", "keep feeling guilt for everything"],
     "trauma": ["keep having flashbacks", "have nightmares about what happened", "feel unsafe since it happened"],
     "substance": ["drink too much", "can't stop smoking", "think i'm addicted"],
     "partner": ["keep fighting with my partner", "feel like my boyfriend doesn't care", "think my girlfriend is pulling away"],
@@ -830,6 +860,7 @@ KEYS = {
     "breakup": ["just went through a breakup", "miss my ex", "can't stop thinking about my ex", "got dumped", "have a broken heart"],
     "bullying": ["am being bullied", "get made fun of at college", "get mocked by my classmates", "get mean messages online"],
     "selfesteem": ["feel worthless", "feel like a failure", "hate myself", "feel stupid", "think everyone is better than me",
+                   "feel like everything i do goes wrong", "mess everything up", "feel like every time i try something it goes wrong",
                    "have no confidence", "keep comparing myself to others", "feel like a disappointment", "feel useless"],
     "body_image": ["hate how i look", "feel ugly", "don't like my body", "feel fat"],
     "positive": ["got placed", "got the internship", "passed all my exams", "got selected", "cleared my exam", "am so happy today", "feel really good about my results", "feel better today", "feel good", "had a great day", "feel calmer now", "feel happy", "feel proud of myself", "feel relieved"],
@@ -894,7 +925,18 @@ def noisy(t, rng):
         if t[i].isalpha() and t[i + 1].isalpha():
             t = t[:i] + t[i + 1] + t[i] + t[i + 2:]
     t = t.replace(" i'm ", " im ") if rng.random() < 0.15 else t
+    if rng.random() < 0.3:  # texting shorthand and common misspellings ("frinds", "smthg", "bcoz")
+        for w, alts in SHORT.items():
+            if rng.random() < 0.6:
+                t = re.sub(rf"\b{w}\b", lambda m: rng.choice(alts), t)
     return t.strip()
+
+
+SHORT = {"friends": ["frnds", "frinds", "freinds", "friendz"], "friend": ["frnd", "frind", "freind"], "something": ["smthg", "smth", "sth", "somthing"],
+         "everything": ["evrything", "everythng", "evrythng"], "everyone": ["evryone", "every1"], "because": ["bcoz", "bcz", "coz", "cuz"],
+         "really": ["rlly", "realy"], "people": ["ppl"], "please": ["pls", "plz"], "you": ["u"], "your": ["ur"], "don't": ["dont", "dnt"],
+         "can't": ["cant"], "tomorrow": ["tmrw", "tomorow"], "parents": ["parnts", "parens"], "anxious": ["anxios", "anxius"],
+         "guilty": ["guity", "gulity"], "lonely": ["lonly", "lonley"], "nothing": ["nothng", "nthng"], "anymore": ["anymor", "nemore"]}
 
 
 SLOT_RX = re.compile(r"\{(\w+)\}")
@@ -926,7 +968,7 @@ def gate(arr, utext):
     return fits, general
 
 
-def compose(spec, lang, used, rng, utext="", persona="therapist"):
+def compose(spec, lang, used, rng, utext="", persona="therapist", age="adult"):
     """One reply in the chosen persona's voice (see personas.py), only using slots the user mentioned."""
     def ok(arr):
         fits, general = gate(arr, utext.lower())
@@ -945,29 +987,55 @@ def compose(spec, lang, used, rng, utext="", persona="therapist"):
     name = spec["name"]
     P = persona if lang in ("en", "hi") and tag in CORE and name not in SENSITIVE and not os.environ.get("SHORT_REPLIES") else None
     home = name in HOME.get(tag, ())  # do the per-intent persona lines fit this exact situation?
+    fits_open = home and name not in ("procrastination", "homesick")  # openers are about exams / feeling left out
     pick = lambda arr, p=1.0: rng.choice(arr) if arr and rng.random() < p else None
     q_specific = [q for q in ask if slots_in(q)]
     sit_ask = rng.choice(q_specific if q_specific and rng.random() < 0.7 else ask) if ask else None
-    reason = (REASON if lang == "en" else REASON_HI).get(tag, []) if home else []
+    reason_all = (REASON if lang == "en" else REASON_HI).get(tag, []) if home else []
+    a0 = rng.choice(act) if act else None          # the one technique this reply may offer
+    def tech(p_act=1.0, p_reason=0.0):
+        """[technique, why it works]: the reason only appears with the technique it explains."""
+        if not a0 or rng.random() >= p_act:
+            return []
+        rs = reasons_for(reason_all, a0)
+        return [a0] + ([rng.choice(rs)] if rs and rng.random() < p_reason else [])
     if P is None:  # neutral voice (sensitive situations, Devanagari, or intents without persona wording)
-        parts = [reflect, pick(why, 0.85), pick(act, 0.9), sit_ask if sit_ask and rng.random() < 0.8 else None]
+        parts = [reflect, pick(why, 0.85), *tech(0.9), sit_ask if sit_ask and rng.random() < 0.8 else None]
     elif P == "therapist":
-        parts = [reflect, pick(VALIDATE[lang], 0.85), pick(why, 0.9), pick(act), pick(reason, 0.6), sit_ask or pick(LISTENER_ASK[lang])]
+        parts = [reflect, pick(VALIDATE[lang], 0.85), pick(why, 0.9), *tech(1.0, 0.75), sit_ask or pick(LISTENER_ASK[lang])]
     elif P == "friend":
-        opener = (rng.choice(FRIEND_OPEN[tag]) if lang == "en" else rng.choice(FRIEND_OPEN_HI)) if home else reflect
-        parts = [opener, pick(why, 0.8), pick(FRIEND_BRIDGE[lang], 0.7) if act else None, pick(act), pick(reason, 0.4),
+        opener = (rng.choice(FRIEND_OPEN[tag]) if lang == "en" else rng.choice(FRIEND_OPEN_HI)) if fits_open else reflect
+        t = tech(1.0, 0.5)
+        parts = [opener, pick(why, 0.8), pick(FRIEND_BRIDGE[lang], 0.7) if t else None, *t,
                  sit_ask if sit_ask and rng.random() < 0.4 else rng.choice(FRIEND_ASK[lang])]
+    elif P == "sibling":
+        opener = (rng.choice(SIBLING_OPEN[tag]) if lang == "en" else rng.choice(SIBLING_OPEN_HI)) if fits_open else reflect
+        parts = [opener, pick(SIBLING_STRAIGHT[lang], 0.7), pick(why, 0.75), *tech(1.0, 0.6),
+                 sit_ask if sit_ask and rng.random() < 0.35 else rng.choice(SIBLING_ASK[lang])]
     elif P == "elder":
-        opener = (rng.choice(ELDER_OPEN[tag]) if lang == "en" else rng.choice(ELDER_OPEN_HI)) if home else reflect
-        parts = [opener, pick(why, 0.9), pick(act), pick(reason, 0.4), pick(ELDER_PERSPECTIVE[lang], 0.85),
+        opener = (rng.choice(ELDER_OPEN[tag]) if lang == "en" else rng.choice(ELDER_OPEN_HI)) if fits_open else reflect
+        parts = [opener, pick(why, 0.9), *tech(1.0, 0.5), pick(ELDER_PERSPECTIVE[lang], 0.85),
                  sit_ask if sit_ask and rng.random() < 0.4 else rng.choice(ELDER_ASK[lang])]
     elif P == "coach":
-        plan = (COACH_PLAN[tag] if lang == "en" else COACH_PLAN_HI) if home else []
-        parts = [rng.choice(COACH_OPEN[lang]), pick(plan), pick(reason, 0.7), pick(act, 0.35 if plan else 1.0),
-                 pick(why, 0.0 if plan else 0.8), rng.choice(COACH_ASK[lang])]
+        plan = (COACH_PLAN if lang == "en" else COACH_PLAN_HI)[tag] if home else []
+        p = pick(plan)
+        parts = [rng.choice(COACH_OPEN[lang]), p, *([] if p else tech(1.0, 0.8)), pick(why, 0.0 if p else 0.8), rng.choice(COACH_ASK[lang])]
     else:  # listener: no advice
         parts = [reflect, pick(VALIDATE[lang], 0.9), pick(why, 0.85), rng.choice(LISTENER_LINE[lang]),
                  sit_ask if sit_ask and rng.random() < 0.3 else rng.choice(LISTENER_ASK[lang])]
+    # age group: who to turn to for more support (inserted before the closing question)
+    extra = []
+    if lang in ("en", "hi") and not os.environ.get("SHORT_REPLIES"):
+        if spec["risk"] in ("elevated", "high"):
+            if rng.random() < 0.8:
+                extra.append(rng.choice(AGE_TALK[age][lang]))
+            if age == "teen" and (name == "abuse" or rng.random() < 0.5):
+                extra.append(rng.choice(AGE_CHILDLINE[lang]))
+        elif P is not None and home and rng.random() < 0.3:
+            extra.append(rng.choice(AGE_BACKUP[age][lang]))
+    if extra:
+        parts = [x for x in parts if x]
+        parts = parts[:-1] + extra + parts[-1:] if len(parts) > 1 else parts + extra
     return " ".join(x for x in parts if x)
 
 
@@ -987,6 +1055,7 @@ def make(split_rng):
               "hopeless": 0.8, "grief": 0.5, "panic": 0.8, "positive": 0.7,
               "parenting": 0.4, "identity": 0.6, "therapy_q": 0.5, "abuse": 0.7, "trauma": 0.7, "substance": 0.6}
     persona = lambda: rng.choices(PERSONAS, weights=[PERSONA_WEIGHT[p] for p in PERSONAS])[0]
+    agegrp = lambda: rng.choices(AGES, weights=[AGE_WEIGHT[a] for a in AGES])[0]
     PER = 1400  # examples per situation at weight 1 (English); other languages scale by their weight
     for name, spec in SIT.items():
         for lang, lw in LANGS:
@@ -1003,9 +1072,9 @@ def make(split_rng):
                     used = slots_in(u)
                     user = fill(u, vals)
                     user = noisy(user, rng) if lang in ("en", "hi") else user
-                    pr = persona()
-                    reply = fill(compose(spec, lang, used, rng, u, pr), vals)
-                    bucket.append({"user": user, "intent": spec["tag"], "risk": spec["risk"], "reply": reply, "situation": name, "lang": lang, "persona": pr})
+                    pr, ag = persona(), agegrp()
+                    reply = fill(compose(spec, lang, used, rng, u, pr, ag), vals)
+                    bucket.append({"user": user, "intent": spec["tag"], "risk": spec["risk"], "reply": reply, "situation": name, "lang": lang, "persona": pr, "age": ag})
     # compositional phrasings (frame x key phrase); held-out combinations go to test
     for keys, frames, lang, per in (({**KEYS, **KEYS_V3}, FRAMES_EN, "en", 900), (KEYS_HI, FRAMES_HI, "hi", 350),
                                     (KEYS_DEV, FRAMES_DEV, "dev", 220), (KEYS_MR, FRAMES_MR, "mr", 220)):
@@ -1026,10 +1095,10 @@ def make(split_rng):
                     if f == "{k}" and lang == "en":
                         user = "i " + user
                     used = slots_in(tmpl)
-                    pr = persona()
-                    reply = fill(compose(spec, lang, used, rng, user, pr), vals)
+                    pr, ag = persona(), agegrp()
+                    reply = fill(compose(spec, lang, used, rng, user, pr, ag), vals)
                     bucket.append({"user": noisy(user, rng), "intent": spec["tag"], "risk": spec["risk"], "reply": reply,
-                                   "situation": name, "lang": lang, "kind": "frame", "persona": pr})
+                                   "situation": name, "lang": lang, "kind": "frame", "persona": pr, "age": ag})
 
     # real questions (CounselChat train split, model/counselchat.py), answered in MindEase's own voices.
     # Short versions: the title, and the first ~40 words of the question.
@@ -1044,10 +1113,10 @@ def make(split_rng):
             msgs = [m for m in (q["title"], " ".join(q["text"].split()[:40])) if m]
             for _ in range(5):
                 for m in msgs:
-                    pr = persona()
-                    reply = fill(compose(spec, "en", set(), rng, m, pr), {k: rng.choice(v) for k, v in S.items()})
+                    pr, ag = persona(), agegrp()
+                    reply = fill(compose(spec, "en", set(), rng, m, pr, ag), {k: rng.choice(v) for k, v in S.items()})
                     train.append({"user": m, "intent": spec["tag"], "risk": q["risk"], "reply": reply, "situation": q["situation"],
-                                  "lang": "en", "persona": pr, "kind": "real"})
+                                  "lang": "en", "persona": pr, "age": ag, "kind": "real"})
     # follow-ups (always with the previous bot turn as context)
     for name, f in FOLLOW.items():
         for kind in ("yes", "no"):
@@ -1059,7 +1128,7 @@ def make(split_rng):
                     prev = fill(prev, {k: rng.choice(v) for k, v in S.items()})
                     reply = rng.choice(f["steps"] if kind == "yes" else f["decline"])
                     bucket.append({"prev": prev, "user": noisy(rng.choice(temps), rng), "intent": f["tag"], "risk": "low",
-                                   "reply": reply, "situation": f"follow_{name}_{kind}", "lang": "en", "persona": persona()})
+                                   "reply": reply, "situation": f"follow_{name}_{kind}", "lang": "en", "persona": persona(), "age": agegrp()})
     # In the app there is always a previous bot message (at least the welcome line). Give half of the
     # ordinary examples an unrelated previous reply, so the model learns to use that context only when
     # the message is actually an answer to it (the follow-up examples).

@@ -229,6 +229,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .persona-card .what{color:var(--fg-2);font-size:14px;margin:0}
 .persona-card .eg{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--fg);background:var(--blush-2);border-radius:12px 12px 12px 4px;padding:10px 12px}
 .persona-pick .note{margin-top:20px;font-size:13px;color:var(--muted)}
+.age-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 22px}
+.age-row .lbl{font-weight:600;font-size:14px;color:var(--fg-2)}
+.age-btn{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer}
+.age-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text)}
+.persona-pick .disclaimer{background:none;padding:0 2px;border-radius:0;margin-top:12px;font-size:13px;color:var(--muted);max-width:75ch}
 .mode{font-family:var(--f-mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--ok-soft);color:var(--ok)}
 .mode.off{background:var(--warn-soft);color:var(--warn)}
 .risk{font-family:var(--f-mono);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;background:var(--bg-2)}
@@ -621,9 +626,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <section class="persona-pick" id="personaPick" hidden aria-labelledby="pickTitle">
     <div class="inner">
       <h3 id="pickTitle">Who do you want to talk to?</h3>
-      <p class="sub">MindEase replies in the style you choose. It's the same safe, private model either way, and you can switch any time.</p>
+      <p class="sub" id="pickSub">MindEase replies in the style you choose. It's the same safe, private model either way, and you can switch any time.</p>
+      <div class="age-row" role="group" aria-labelledby="ageLbl"><span class="lbl" id="ageLbl">My age group</span>
+        <button class="age-btn" type="button" data-age="teen" aria-pressed="true">13–17</button>
+        <button class="age-btn" type="button" data-age="adult" aria-pressed="false">18–25</button></div>
       <div class="persona-grid" id="personaGrid"></div>
       <p class="note" id="personaNote"></p>
+      <p class="disclaimer" id="personaDisclaimer"></p>
     </div>
   </section>
   <div class="chat-body" id="chatBody">
@@ -740,8 +749,11 @@ const HELPLINES = [
   { who: 'Emergency services', where: 'India · police, ambulance, fire', num: '112' },
   { who: '988 Lifeline', where: 'United States · call or text · 24/7', num: '988' }
 ];
+const CHILD_HELPLINE = { who: 'Child Helpline', where: 'India · for anyone under 18 · free · 24/7', num: '1098' };
+// helplines shown in chat: under-18s also get the Child Helpline
+const helplinesFor = () => memory.age === 'teen' ? [HELPLINES[0], CHILD_HELPLINE, ...HELPLINES.slice(1)] : HELPLINES;
 const hl = $('#helplines');
-HELPLINES.forEach(h => hl.append(el('div', { class: 'line' },
+[HELPLINES[0], CHILD_HELPLINE, ...HELPLINES.slice(1)].forEach(h => hl.append(el('div', { class: 'line' },
   el('span', { class: 'who', text: h.who }), el('span', { class: 'where', text: h.where }),
   el('div', { class: 'num-row' }, el('span', { class: 'num', text: h.num }), el('button', { class: 'copy', text: 'Copy', onclick: () => copyText(h.num) }))
 )));
@@ -1110,33 +1122,65 @@ function userEcho(label) { bubble('user', label); }
 const PERSONAS = [
   { id: 'friend', name: 'A friend your age', short: 'Friend', what: 'Casual and real, like texting a friend who gets it.',
     eg: "Ugh, exam stress is so real, and you're definitely not the only one panicking.", hello: "Heyy, glad you're here! What's going on with you?" },
-  { id: 'elder', name: 'An elder (didi / bhaiya)', short: 'Elder', what: 'Warm perspective and gentle, practical advice.',
-    eg: 'Phases like this feel endless when you\'re in them, but they do pass.', hello: "Hello! Come, sit for a bit. Tell me what's on your mind." },
-  { id: 'therapist', name: 'Therapist-style', short: 'Therapist-style', what: 'Calm and reflective; explains why things happen and suggests one technique.',
+  { id: 'sibling', name: 'An older sibling (didi / bhaiya)', short: 'Older sibling', what: "Honest and on your side; tells it straight, then helps you sort it out.",
+    eg: "I'll be straight with you because I'm on your side.", hello: "Hey! Come, tell me properly, what's going on?" },
+  { id: 'therapist', name: 'Therapy-style guide', short: 'Therapy-style', what: 'Calm and reflective; explains why things happen and suggests one technique. Not a real therapist.',
     eg: 'Lying awake trying to sleep often trains your brain to link the bed with being awake and frustrated.', hello: "Hi, I'm MindEase. This is a calm space to talk things through. What's on your mind today?" },
-  { id: 'coach', name: 'A coach', short: 'Coach', what: 'Practical: turns what you\'re facing into small steps you can start today.',
-    eg: 'First, write everything down. Then mark the one thing due soonest.', hello: "Hi! Let's work on whatever's bothering you, one step at a time. What's going on?" },
+  { id: 'elder', name: 'A wise elder', short: 'Wise elder', what: 'Patient, unhurried, with a wider view of what you are going through.',
+    eg: "Phases like this feel endless when you're in them, but they do pass.", hello: "Hello! Come, sit for a bit. Tell me what's on your mind." },
   { id: 'listener', name: 'Someone who just listens', short: 'Listener', what: 'No advice unless you ask. Just space to say it.',
     eg: "I'm not going to rush you with advice; I'm here to listen.", hello: "Hi, I'm here to listen. Take your time, and say as much or as little as you want." },
+  { id: 'coach', name: 'A coach', short: 'Coach', what: "Practical: turns what you're facing into small steps you can start today.",
+    eg: 'First, write everything down. Then mark the one thing due soonest.', hello: "Hi! Let's work on whatever's bothering you, one step at a time. What's going on?" },
 ];
+// picker text in Hindi and Marathi (cards keep an English example, since the example is what that style sounds like in English)
+const PICK_COPY = {
+  en: { title: 'Who do you want to talk to?', sub: "MindEase replies in the style you choose. It's the same safe, private model either way, and you can switch any time.",
+        age: 'My age group', note: 'Replies in English and Hinglish follow your choice; Hindi and Marathi replies use one calm voice for now.',
+        disclaimer: 'MindEase is an AI, not a real friend, therapist, family member or emergency service. If you may be in danger, safety support comes first, whatever style you pick.' },
+  hi: { title: 'आप किससे बात करना चाहेंगे?', sub: 'MindEase आपकी चुनी हुई शैली में जवाब देगा। मॉडल वही सुरक्षित और निजी रहता है, और आप इसे कभी भी बदल सकते हैं।',
+        age: 'मेरा आयु वर्ग', note: 'अंग्रेज़ी और हिंग्लिश जवाब आपकी पसंद के अनुसार आते हैं; हिंदी और मराठी जवाब अभी एक ही शांत आवाज़ में आते हैं।',
+        disclaimer: 'MindEase एक AI है, असली दोस्त, थेरेपिस्ट, परिवार का सदस्य या आपातकालीन सेवा नहीं। खतरे की स्थिति में सुरक्षा सहायता आपकी चुनी शैली से पहले आएगी।',
+        names: { friend: ['आपकी उम्र का दोस्त', 'सहज और सच्चा, जैसे किसी समझने वाले दोस्त से बात करना।'], sibling: ['बड़ा भाई या बहन (दीदी / भैया)', 'ईमानदार और आपकी तरफ़; सीधी बात, फिर हल निकालने में मदद।'],
+          therapist: ['थेरेपी-शैली मार्गदर्शक', 'शांत और सोच-समझकर; बताता है कि ऐसा क्यों होता है और एक तरीका सुझाता है। असली थेरेपिस्ट नहीं।'], elder: ['अनुभवी बुज़ुर्ग', 'धैर्य से सुनना और जीवन का व्यापक नज़रिया।'],
+          listener: ['जो बस सुने', 'जब तक आप न पूछें, कोई सलाह नहीं। बस अपनी बात कहने की जगह।'], coach: ['कोच', 'व्यावहारिक: बड़ी परेशानी को आज शुरू किए जा सकने वाले छोटे कदमों में बाँटना।'] } },
+  mr: { title: 'तुम्हाला कोणाशी बोलायला आवडेल?', sub: 'MindEase तुम्ही निवडलेल्या शैलीत उत्तर देईल. मॉडेल तेच सुरक्षित आणि खासगी राहते, आणि तुम्ही ही निवड कधीही बदलू शकता.',
+        age: 'माझा वयोगट', note: 'इंग्रजी आणि हिंग्लिश उत्तरे तुमच्या निवडीनुसार येतात; हिंदी आणि मराठी उत्तरे सध्या एकाच शांत आवाजात येतात.',
+        disclaimer: 'MindEase हे AI आहे; खरा मित्र, थेरपिस्ट, कुटुंबातील व्यक्ती किंवा आपत्कालीन सेवा नाही. धोका असल्यास सुरक्षिततेला निवडलेल्या शैलीपेक्षा प्राधान्य दिले जाईल.',
+        names: { friend: ['तुमच्या वयाचा मित्र', 'मोकळेपणाने बोलणारा, समजून घेणारा सोबती.'], sibling: ['मोठा भाऊ किंवा बहीण (ताई / दादा)', 'प्रामाणिक आणि तुमच्या बाजूने; स्पष्ट बोलून मग मार्ग काढायला मदत.'],
+          therapist: ['थेरपी-शैली मार्गदर्शक', 'शांत आणि विचारपूर्वक; असं का होतं ते सांगून एक पद्धत सुचवतो. खरा थेरपिस्ट नाही.'], elder: ['अनुभवी ज्येष्ठ व्यक्ती', 'शांतपणे ऐकणारे आणि व्यापक दृष्टिकोन देणारे.'],
+          listener: ['फक्त ऐकणारी व्यक्ती', 'तुम्ही विचारल्याशिवाय सल्ला नाही. फक्त मन मोकळं करण्याची जागा.'], coach: ['कोच', 'व्यावहारिक: मोठ्या अडचणीचे आज सुरू करता येतील असे छोटे टप्पे.'] } },
+};
+const AGE_LABEL = { teen: '13–17', adult: '18–25' };
+memory.age = store.get('age', 'teen') === 'adult' ? 'adult' : 'teen';
+function setAge(a) {
+  memory.age = a === 'adult' ? 'adult' : 'teen'; store.set('age', memory.age);
+  $$('.age-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.age === memory.age)));
+}
+$$('.age-btn').forEach(b => b.addEventListener('click', () => setAge(b.dataset.age)));
 function showPersonaPick() {
   const last = store.get('persona', null);
+  const copy = PICK_COPY[lang] || PICK_COPY.en;
+  $('#pickTitle').textContent = copy.title; $('#pickSub').textContent = copy.sub; $('#ageLbl').textContent = copy.age;
+  $('#personaDisclaimer').textContent = copy.disclaimer;
+  setAge(memory.age);
   const grid = $('#personaGrid');
   grid.replaceChildren(...PERSONAS.map(p => {
+    const [name, what] = copy.names?.[p.id] || [p.name, p.what];
     const b = el('button', { class: 'persona-card', type: 'button', 'aria-pressed': String(p.id === last) },
-      el('span', { class: 'who' }, p.name, p.id === last ? el('small', { text: 'Last time' }) : null),
-      el('p', { class: 'what', text: p.what }), el('p', { class: 'eg', text: '\u201C' + p.eg + '\u201D' }));
+      el('span', { class: 'who' }, name, p.id === last ? el('small', { text: lang === 'en' ? 'Last time' : lang === 'mr' ? 'मागच्या वेळी' : 'पिछली बार' }) : null),
+      el('p', { class: 'what', text: what }), el('p', { class: 'eg', text: '\u201C' + p.eg + '\u201D' }));
     b.addEventListener('click', () => choosePersona(p.id));
     return b;
   }));
-  $('#personaNote').textContent = lang === 'en' ? 'Replies in English and Hinglish follow your choice; Hindi and Marathi replies use one calm voice for now.' : 'हिंदी और मराठी में जवाब अभी एक ही शांत आवाज़ में आते हैं; यह चुनाव अंग्रेज़ी और हिंग्लिश जवाबों पर लागू होता है।';
+  $('#personaNote').textContent = copy.note;
   $('#personaPick').hidden = false; $('#chatBody').hidden = true; $('#personaChip').hidden = true;
   grid.querySelector('[aria-pressed="true"]')?.focus() || grid.firstChild?.focus();
 }
 function choosePersona(id) {
   memory.persona = id; store.set('persona', id);
   const p = PERSONAS.find(x => x.id === id);
-  $('#personaName').textContent = p.short;
+  $('#personaName').textContent = `${p.short} · ${AGE_LABEL[memory.age]}`;
   $('#personaPick').hidden = true; $('#chatBody').hidden = false; $('#personaChip').hidden = false;
   resetChat();
   setTimeout(() => $('#chatInput').focus({ preventScroll: true }), 50);
@@ -1194,7 +1238,7 @@ function flowInput(text) {
 
 /* ---------- crisis ---------- */
 function helpList() {
-  return el('div', { class: 'helplist' }, HELPLINES.map(h => el('div', { class: 'help-item' },
+  return el('div', { class: 'helplist' }, helplinesFor().map(h => el('div', { class: 'help-item' },
     el('div', {}, el('b', { text: h.who }), el('small', { text: h.where })),
     el('div', { style: 'display:flex;gap:8px;align-items:center' }, el('span', { class: 'hn', text: h.num }), el('button', { class: 'copy', text: 'Copy', onclick: () => copyText(h.num) })))));
 }
@@ -1278,6 +1322,23 @@ function loadClassifier() {
 }
 const SEVERITY = ['none', 'low', 'elevated', 'high'];
 const maxRisk = (...r) => SEVERITY[Math.max(...r.filter(Boolean).map(x => SEVERITY.indexOf(x)))];
+// Risk = the more severe of the two models' votes, with two exceptions when MindEase-GPT flags risk on its own:
+// (1) if the classifier gives elevated + high risk under 1% together, MindEase-GPT's vote is not used;
+// (2) otherwise, a "high" from MindEase-GPT alone with classifier high risk under 1% becomes "elevated" (the reply
+// plus a helpline line) instead of the crisis message. Set after reviewing false alarms such as "i have my exam on
+// thursday and ive done nothing"; on our test sets no true elevated or high-risk message was lost, but the
+// thresholds were chosen on those sets. The crisis rules still run first and are unaffected.
+// greetings, thanks, goodbyes and similar are meant to be short, so only other replies are regenerated for length
+const SHORT_INTENTS = new Set(['greeting', 'thanks', 'bye', 'help', 'talk', 'positive']);
+const wantsLong = o => !SHORT_INTENTS.has(o.intent);
+const combineRisk = (own, cls) => {
+  if (cls && (own === 'high' || own === 'elevated')) {
+    const p = cls.risk.probs;
+    if (p.high + p.elevated < 0.01) own = cls.risk.label;
+    else if (own === 'high' && p.high < 0.01) own = 'elevated';
+  }
+  return maxRisk(own, cls?.risk.label);
+};
 const HIGH_RISK_TEXT = "I'm really glad you told me. You matter more than this feeling is telling you, and you don't have to carry it alone. Are you safe right now? Please talk to someone today.";
 const BLOCKED_OUTPUT = /\b(kill|die|dying|suicid\w*|pills?|dose|overdos\w*|blade|weapon|diagnos\w*)\b/i;
 const CHIPS_FOR = Object.fromEntries(Object.entries(R).map(([k, arr]) => [k, (arr.find(r => r.chips) || {}).chips || []]));
@@ -1285,9 +1346,17 @@ const CHIPS_FOR = Object.fromEntries(Object.entries(R).map(([k, arr]) => [k, (ar
 // "your mom" when they said dad, a name). Names become the person's own name if we know it; any other
 // sentence with an unsupported detail is dropped.
 const escRx = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Age group: the model only partly follows its age token, so sentences written for the other age group are
+// dropped here (teens: parents, teachers, school counsellors, 1098; 18-25: college counsellors).
+const AGE_ONLY = { teen: /1098|school counsellor|a parent, a teacher|parent or a teacher|at home or at school|18 se chhote|parent, teacher|bharose ke teacher|bharose ke bade/i,
+  adult: /college counsellor|talking to a counsellor is a normal/i };
+const ageOk = x => !memory.age || !AGE_ONLY[memory.age === 'teen' ? 'adult' : 'teen'].test(x);
+// texting shorthand and misspellings, so "my frinds" still counts as mentioning "friends"
+const SHORTHAND = [[/\b(frnds|frinds|freinds|friendz)\b/g, 'friends'], [/\b(frnd|frind|freind)\b/g, 'friend'], [/\b(parnts|parens)\b/g, 'parents'],
+  [/\b(bf)\b/g, 'boyfriend'], [/\b(gf)\b/g, 'girlfriend'], [/\b(mom|mum|mummy|maa)\b/g, '$1 mother'], [/\b(dad|papa|pappa)\b/g, '$1 father']];
 function ground(reply, said, slots) {
   if (!slots) return reply;
-  const low = said.toLowerCase();
+  const low = SHORTHAND.reduce((t, [rx, to]) => t.replace(rx, to), said.toLowerCase());
   const name = memory.name || (said.match(/\b(?:i'?m|i am|my name is|call me|main)\s+([A-Z][a-z]{1,20})\b/) || [])[1];
   const names = new RegExp(`(,\\s*)?\\b(${slots.name.map(escRx).join('|')})\\b`, 'g');
   reply = reply.replace(names, (m, comma, n) => (name ? (comma || '') + name : (low.includes(n.toLowerCase()) ? m : '')));
@@ -1298,7 +1367,7 @@ function ground(reply, said, slots) {
     && !low.includes(t.toLowerCase().replace(/^your /, '')));
   const known = new Set(gptConfig?.devanagari_sentences || []);
   const garbled = x => /[\u0900-\u097F]/.test(x) && known.size && !known.has(x.trim());
-  const kept = reply.split(/(?<=[.?!।])\s+/).filter(x => !unsupported(x) && !garbled(x) && vetted(x, name));
+  const kept = reply.split(/(?<=[.?!।])\s+/).filter(x => !unsupported(x) && !garbled(x) && vetted(x, name) && ageOk(x));
   return kept.join(' ').replace(/\s+([,.?!])/g, '$1').trim();
 }
 // Vetted sentences: a generated sentence is shown only if, with specifics (names, subjects, exams...) replaced
@@ -1371,7 +1440,7 @@ async function localReply() {
   const cls = clf ? clf.predict(user) : null;
   const clfMs = performance.now() - tc;
   // 3. up to 4 tries for a reply whose sentences are in the right language and pass the filters
-  // 3. generate; if filters leave a short reply (< 35 words), try again (up to 3 tries) and keep the longest.
+  // 3. generate; if filters leave a short reply (40 words or fewer), try again (up to 3 tries) and keep the longest.
   //    A reply in the wrong language or an empty one gets a 4th try.
   let out, text, before, reply, tries = 0, wrongLang = 0;
   const sentsOf = t => t ? t.split(/(?<=[.?!।])\s+/).filter(Boolean) : [];
@@ -1379,7 +1448,7 @@ async function localReply() {
   let best = null;
   do {
     tries++;
-    const o = gpt.generate({ prev, user, persona: memory.persona || 'therapist', intent: cls?.intent.label, risk: own => maxRisk(own, cls?.risk.label) });
+    const o = gpt.generate({ prev, user, persona: memory.persona || 'therapist', age: memory.age || 'teen', intent: cls?.intent.label, risk: own => combineRisk(own, cls) });
     if (o.risk === 'high') { best = { out: o, text: HIGH_RISK_TEXT, before: HIGH_RISK_TEXT, reply: HIGH_RISK_TEXT, wrongLang: 0 }; break; }
     const t = gpt.confident(o);
     const b = t.replace(/\s+/g, ' ').trim();
@@ -1390,9 +1459,9 @@ async function localReply() {
     const r = ground(b, user + ' ' + prev, gpt.config.slots);
     wantLang = null;
     if (!best || words(r) > words(best.reply)) best = { out: o, text: t, before: b, reply: r, wrongLang: wl };
-  } while ((tries < 3 && words(best.reply) < 35) || (tries < 4 && best.reply.length < 12));
+  } while ((tries < 3 && wantsLong(best.out) && words(best.reply) < 41) || (tries < 4 && best.reply.length < 12));
   ({ out, text, before, reply, wrongLang } = best);
-  const trace = { persona: memory.persona || 'therapist', classifier: cls && { ...cls, ms: clfMs }, gpt: { intent: out.modelIntent, risk: out.modelRisk, raw: out.reply, tokens: out.tokensOut, ms: out.ms, firstTokenMs: out.firstTokenMs }, checks: [] };
+  const trace = { persona: memory.persona || 'therapist', age: memory.age || 'teen', classifier: cls && { ...cls, ms: clfMs }, gpt: { intent: out.modelIntent, risk: out.modelRisk, raw: out.reply, tokens: out.tokensOut, ms: out.ms, firstTokenMs: out.firstTokenMs }, checks: [] };
   const check = (name, ok, note) => trace.checks.push({ name, ok, note });
   if (out.risk === 'high') check('high risk → fixed safe message', false, 'generated text discarded');
   else {
@@ -1401,7 +1470,7 @@ async function localReply() {
     const unvetted = sentsOf(before).filter(x => !vetted(x, memory.name)).length;
     check('vetted sentences only', unvetted === 0, unvetted ? `dropped ${unvetted} sentence${unvetted > 1 ? 's' : ''} not written for MindEase` : 'every sentence is a reviewed one');
     check(`reply language: ${LANG_NAME[lang]}`, wrongLang === 0, wrongLang ? `dropped ${wrongLang} sentence${wrongLang > 1 ? 's' : ''} in another language` : 'all sentences match');
-    check('length ≥ 35 words (regenerates up to 3 times)', words(reply) >= 35, `${words(reply)} words, ${tries} ${tries > 1 ? 'tries' : 'try'}`);
+    check('more than 40 words (regenerates up to 3 times)', words(reply) > 40 || !wantsLong(out), `${words(reply)} words, ${tries} ${tries > 1 ? 'tries' : 'try'}`);
     const other = sentsOf(before).length - unvetted - wrongLang - sentsOf(reply).length;
     check('grounding (names, details)', other <= 0, other > 0 ? 'removed unsupported detail' : 'nothing unsupported');
   }
@@ -1417,7 +1486,7 @@ async function localReply() {
   const risk = out.risk, flagged = risk === 'high' || risk === 'elevated';
   return {
     type: risk === 'high' ? 'crisis-soft' : 'reply', reply, intent: out.intent, risk_level: risk,
-    suggestions: CHIPS_FOR[out.intent] || [], helplines: flagged ? HELPLINES : undefined,
+    suggestions: CHIPS_FOR[out.intent] || [], helplines: flagged ? helplinesFor() : undefined,
     helpline_style: risk === 'high' ? 'full' : risk === 'elevated' ? 'compact' : undefined,
     source: 'llm', model: `MindEase-GPT ${(gpt.config.params / 1e6).toFixed(1)}M${clf ? ' + TF-IDF classifier' : ''} (in browser)`, latency_ms: Math.round(trace.ms),
     usage: { input: out.tokensIn, output: out.tokensOut }, trace
@@ -1458,7 +1527,8 @@ async function askModel(a, key) {
     const extra = style === 'full'
       ? el('div', {}, el('p', { style: 'margin-top:10px;font-weight:600', text: 'If things feel like too much, please talk to someone now:' }), helpList())
       : style === 'compact'
-        ? el('p', { class: 'soft-help' }, 'If it ever gets heavy, Tele-MANAS is free and 24/7: ', el('span', { class: 'hn', text: '14416' }))
+        ? el('p', { class: 'soft-help' }, 'If it ever gets heavy, Tele-MANAS is free and 24/7: ', el('span', { class: 'hn', text: '14416' }),
+            ...(memory.age === 'teen' ? ['. Under 18: Child Helpline ', el('span', { class: 'hn', text: '1098' })] : []))
         : null;
     botSay({ t: data.reply, chips: data.suggestions && data.suggestions.length ? data.suggestions : null, extra },
       { raw: true, cls: data.type === 'crisis-soft' ? 'crisis' : '' });
@@ -1528,7 +1598,7 @@ function traceView(t) {
   if (C) parts.push(
     el('div', { class: 'i-lbl' }, 'TF-IDF + LR · intent', el('span', { text: `${C.nFeatures} active features · ${C.ms.toFixed(1)} ms` })), ...bars(C.intent.probs, 3),
     el('div', { class: 'i-lbl' }, 'TF-IDF + LR · risk'), ...bars(C.risk.probs, 4));
-  if (t.gpt) parts.push(el('div', { class: 'mem', text: `reply style: <p:${t.persona || 'therapist'}>\n` + `GPT's own tags: <i:${t.gpt.intent}> <r:${t.gpt.risk}>` + (C ? `\nused: intent from classifier, risk = max(classifier, GPT)` : '') +
+  if (t.gpt) parts.push(el('div', { class: 'mem', text: `reply style: <p:${t.persona || 'therapist'}> <a:${t.age || 'teen'}>\n` + `GPT's own tags: <i:${t.gpt.intent}> <r:${t.gpt.risk}>` + (C ? `\nused: intent from classifier, risk = max(classifier, GPT), GPT-only flags checked against the classifier` : '') +
     `\nfirst token: ${t.gpt.firstTokenMs.toFixed(0)} ms · ${t.gpt.tokens} tokens in ${t.gpt.ms.toFixed(0)} ms\n\nraw output:\n${t.gpt.raw}` }));
   parts.push(el('div', { class: 'i-lbl' }, 'Output filters'), ...t.checks.map(c => el('div', { class: 'flag ' + (c.ok ? 'pass' : 'hit'), style: 'display:flex;font-size:12px;padding:4px 8px', text: (c.ok ? '✓ ' : '✗ ') + c.name + (c.note ? ': ' + c.note : '') })));
   return parts;

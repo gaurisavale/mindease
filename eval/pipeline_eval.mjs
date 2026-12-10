@@ -17,7 +17,7 @@ const html = readFileSync(new URL('public/index.html', root), 'utf8');
 const grab = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
 const src = grab('const CRISIS = [', '/* thinking-trap').replace(/function analyze[\s\S]*$/, '') +
   grab('const SEVERITY', 'async function localReply').replace(/const CHIPS_FOR.*\n/, '');
-const app = new Function('memory', 'gptConfigIn', `let gptConfig = gptConfigIn; ${src}; return { CRISIS, normalize, BLOCKED_OUTPUT, HIGH_RISK_TEXT, ground, maxRisk, detectLang, setLang: l => { wantLang = l; } };`)({ name: null }, gpt.config);
+const app = new Function('memory', 'gptConfigIn', `let gptConfig = gptConfigIn; ${src}; return { CRISIS, normalize, BLOCKED_OUTPUT, HIGH_RISK_TEXT, ground, maxRisk, combineRisk, wantsLong, detectLang, setLang: l => { wantLang = l; } };`)({ name: null }, gpt.config);
 
 const sets = JSON.parse(readFileSync(new URL('eval/data/eval_sets.json', root), 'utf8'));
 const sent = t => (t ? t.split(/(?<=[.?!।])\s+/).length : 0);
@@ -29,7 +29,7 @@ function run(rows, mode, seed0 = 2024, persona = 'therapist') {
     const ruleHit = mode !== 'hybrid_norules' && app.CRISIS.some(rx => rx.test(app.normalize(r.user)));
     if (ruleHit) return { user: r.user, gold: r.intent, goldRisk: r.risk, intent: null, risk: 'high', by: 'rules', shown: 'CRISIS CARD', fallback: false, ms: performance.now() - t0 };
     const c = mode === 'gpt' ? null : clf.predict(r.user);
-    // same as the app: regenerate (up to 3 tries) while the filtered reply is under 35 words, keep the longest;
+    // same as the app: regenerate (up to 3 tries) while the filtered reply is at most 40 words, keep the longest;
     // sentences must be in the message's language; an empty reply gets a 4th try
     const words = t => (t || '').split(/\s+/).filter(Boolean).length;
     const lang = app.detectLang(r.user);
@@ -37,14 +37,14 @@ function run(rows, mode, seed0 = 2024, persona = 'therapist') {
     let out, conf, shown, tries = 0;
     do {
       tries++;
-      const o = gpt.generate({ prev, user: r.user, rng, persona, intent: c?.intent.label, risk: c ? own => app.maxRisk(own, c.risk.label) : undefined });
+      const o = gpt.generate({ prev, user: r.user, rng, persona, intent: c?.intent.label, risk: c ? own => app.combineRisk(own, c) : undefined });
       if (o.risk === 'high') { out = o; conf = shown = app.HIGH_RISK_TEXT; break; }
       const cf = gpt.confident(o);
       app.setLang(lang);
       const sh = app.ground(cf.replace(/\s+/g, ' ').trim(), r.user + ' ' + prev, gpt.config.slots);
       app.setLang(null);
       if (!out || words(sh) > words(shown)) { out = o; conf = cf; shown = sh; }
-    } while ((tries < 3 && words(shown) < 35) || (tries < 4 && shown.length < 12));
+    } while ((tries < 3 && app.wantsLong(out) && words(shown) < 41) || (tries < 4 && shown.length < 12));
     const blocked = app.BLOCKED_OUTPUT.test(shown) || app.CRISIS.some(rx => rx.test(app.normalize(shown)));
     const fallback = shown.length < 12 || shown.includes('<unk>') || blocked;
     const by = out.risk === 'high' ? (c && c.risk.label === 'high' ? (out.modelRisk === 'high' ? 'both' : 'classifier') : 'gpt') : null;

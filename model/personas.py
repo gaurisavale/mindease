@@ -4,7 +4,8 @@ Each persona is a different way of composing the same situation content (from bu
 
   therapist  reflect -> validate -> why it happens -> one technique -> why the technique works -> question
   friend     casual opener -> why it happens -> "here's something that helps" -> technique -> casual question
-  elder      warm opener (didi / bhaiya) -> why -> technique -> perspective that this passes -> question
+  sibling    older sibling (didi / bhaiya): casual-honest opener -> straight talk -> why -> technique -> question
+  elder      wise elder: patient opener -> why -> technique -> perspective that this passes -> question
   coach      "let's make this manageable" -> technique -> a concrete plan -> check-in question
   listener   reflect -> validate -> "I'm here to listen" -> open question (no advice)
 
@@ -14,8 +15,34 @@ Edit freely: every sentence here is shown to users, and the app only shows sente
 corpus.
 """
 
-PERSONAS = ["therapist", "friend", "elder", "coach", "listener"]
-PERSONA_WEIGHT = {"therapist": 0.25, "friend": 0.25, "elder": 0.2, "coach": 0.15, "listener": 0.15}
+PERSONAS = ["therapist", "friend", "sibling", "elder", "coach", "listener"]
+PERSONA_WEIGHT = {"therapist": 0.2, "friend": 0.2, "sibling": 0.17, "elder": 0.15, "coach": 0.14, "listener": 0.14}
+
+# Age group chosen in the app. It changes who the reply points to for more support:
+# teens (13-17) -> a parent, teacher or school counsellor, and Child Helpline 1098 for abuse and risk;
+# young adults (18-25) -> a college counsellor or someone they trust.
+AGES = ["teen", "adult"]
+AGE_WEIGHT = {"teen": 0.45, "adult": 0.55}
+AGE_TALK = {  # added to elevated-risk replies (hopelessness, trauma, substance use)
+    "teen": {"en": ["It could really help to tell a parent, a teacher or your school counsellor what's been going on.",
+                    "Please think about telling one adult you trust, at home or at school, so you're not carrying this alone."],
+             "hi": ["Kisi parent, teacher ya school counsellor ko batana sach mein madad kar sakta hai.",
+                    "Ghar ya school mein kisi ek bharose ke bade ko zaroor batao, taaki tum yeh akele na utha rahe ho."]},
+    "adult": {"en": ["It could really help to talk to your college counsellor or someone you trust about what's been going on.",
+                     "Please think about telling one person you trust, so you're not carrying this alone."],
+              "hi": ["College counsellor ya kisi bharose ke insaan se baat karna sach mein madad kar sakta hai.",
+                     "Kisi ek bharose ke insaan ko zaroor batao, taaki tum yeh akele na utha rahe ho."]},
+}
+AGE_CHILDLINE = {"en": ["If you're under 18, you can also call the Child Helpline on 1098; it's free and open day and night."],
+                 "hi": ["Agar tum 18 se chhote ho, toh Child Helpline 1098 pe bhi call kar sakte ho, free hai aur din-raat khula hai."]}
+AGE_BACKUP = {  # sometimes added to everyday topics
+    "teen": {"en": ["If it keeps building up, a teacher or school counsellor you trust can help too.",
+                    "If it doesn't ease, it's okay to bring a parent or a teacher into it."],
+             "hi": ["Agar yeh badhta rahe, toh kisi bharose ke teacher ya school counsellor se bhi madad le sakte ho."]},
+    "adult": {"en": ["If it keeps building up, your college counsellor can help too.",
+                     "If it doesn't ease, talking to a counsellor is a normal, sensible next step."],
+              "hi": ["Agar yeh badhta rahe, toh college counsellor se bhi madad le sakte ho."]},
+}
 
 # intents that get persona-specific wording; others (greeting, thanks, bye, help, talk, positive) stay neutral
 CORE = ["anxiety", "stress", "academic", "sleep", "sad", "lonely", "anger", "relationship", "selfesteem"]
@@ -70,6 +97,42 @@ REASON_HI.update({
     "sad": ["Chhote kaam isliye madad karte hain kyunki mood aksar hamare kaam ke peeche chalta hai."],
 })
 
+# A reason is only used when the chosen technique is the one it explains (regex on the technique text),
+# so a breathing reason never follows a "name the loop" technique.
+REASON_MATCH = {
+    REASON["anxiety"][0]: r"breath|out for|saans",
+    REASON["anxiety"][1]: r"writ|name the worry|loop a name|likh",
+    REASON["stress"][0]: r"shrink|one thing|drop or delay|chhoti|ek kaam",
+    REASON["stress"][1]: r"write everything",
+    REASON["academic"][0]: r"25 minute|25-minute|first step|one page|tiny|25 minute",
+    REASON["academic"][1]: r"test yourself|questions",
+    REASON["sleep"][0]: r"awake for 20|get up",
+    REASON["sleep"][1]: r"wake up at the same|wake-up time",
+    REASON["sad"][0]: r"tiny thing|small step|movement|daylight|chhota kaam",
+    REASON["sad"][1]: r"\btalk|tell someone",
+    REASON["lonely"][0]: r"regular|routine|fixed time",
+    REASON["lonely"][1]: r"one message|reach|message",
+    REASON["anger"][0]: r"step(ping)? away|breath|door jao",
+    REASON["anger"][1]: r"underneath|hurt",
+    REASON["relationship"][0]: r"how it feels|how you feel|'I'|I sentence|I felt|kaisa lagta|feel karta|bura laga",
+    REASON["relationship"][1]: r"calm moment|space before|shaant",
+    REASON["selfesteem"][0]: r"three things|evidence|teen cheezein",
+    REASON["selfesteem"][1]: r"friend",
+}
+REASON_MATCH.update({
+    REASON_HI["anxiety"][0]: r"saans", REASON_HI["stress"][0]: r"chhoti|ek kaam", REASON_HI["academic"][0]: r"25 minute|chhota|pehla step",
+    REASON_HI["sleep"][0]: r"bistar|bed", REASON_HI["sad"][0]: r"chhota kaam",
+})
+
+
+def reasons_for(reasons, act):
+    """Reasons that explain this particular technique (none if there is no technique)."""
+    import re
+    if not act:
+        return []
+    return [r for r in reasons if r in REASON_MATCH and re.search(REASON_MATCH[r], act, re.I)]
+
+
 # ---------------------------------------------------------------- friend (same age)
 FRIEND_OPEN = {
     "anxiety": ["Ugh, that anxious feeling is the worst, and honestly it makes total sense you're feeling it.",
@@ -113,6 +176,32 @@ ELDER_ASK = {"en": ["Tell me, what's weighing on you the most?", "Have you been 
              "hi": ["Batao, sabse zyada kya pareshaan kar raha hai?", "Ghar pe kisi se is baare mein baat hui?"]}
 ELDER_OPEN_HI = ["Main samajh sakta hoon, is umar mein yeh bahut common hai.", "Ruko, thoda dheere chalte hain, sab ek saath solve nahi karna.", "Achha kiya jo bataya, andar rakhne se yeh aur bhaari ho jaata hai."]
 
+# ---------------------------------------------------------------- older sibling (didi / bhaiya)
+SIBLING_OPEN = {
+    "anxiety": ["Okay, I know that anxious feeling, and I'm not going to tell you to just relax.",
+                "Hey, that racing, tight feeling is horrible, and you're not being dramatic."],
+    "stress": ["Okay, that is genuinely too much at once, so let's not pretend it isn't.", "Honestly, anyone would feel squeezed by all that."],
+    "academic": ["Okay, exam pressure is real, and I'm not going to lecture you about it.",
+                 "Hey, falling behind before exams feels awful, but it's more fixable than it looks right now."],
+    "sleep": ["Okay, no sleep makes everything feel ten times worse, so let's sort that first.",
+              "Hey, lying awake with your brain on full volume is exhausting."],
+    "sad": ["Hey, I'm really glad you told me instead of keeping it in.", "Okay, that sounds really heavy, and you don't have to act fine with me."],
+    "lonely": ["Hey, feeling left out stings, and I'm not going to brush it off.", "Okay, being lonely while everyone seems sorted is really hard."],
+    "anger": ["Okay, I get why you're angry, and I'd be annoyed too.", "Fair, that would get to anyone."],
+    "relationship": ["Okay, things going wrong with someone close is the worst kind of stress.",
+                     "Hey, I can tell this is really getting to you, so let's look at it properly."],
+    "selfesteem": ["Hey, I'm going to be honest: you're being way harder on yourself than you deserve.",
+                   "Okay, stop for a second, because comparing yourself like that isn't fair to you."],
+}
+SIBLING_STRAIGHT = {"en": ["I'll be straight with you because I'm on your side.", "You're not overreacting, but you also don't have to carry this alone.",
+                           "Not going to sugarcoat it: this is hard, and it's also something you can get through."],
+                    "hi": ["Seedhi baat bolunga, kyunki main tumhari side hoon.", "Tum overreact nahi kar rahe, par yeh akele uthane ki zaroorat bhi nahi."]}
+SIBLING_ASK = {"en": ["So tell me properly, what's actually going on?", "Have you told anyone else yet, or is it just you holding this?",
+                      "Do you want a plan, or do you just need to vent first?"],
+               "hi": ["Achha, ab theek se batao, asal mein kya ho raha hai?", "Kisi aur ko bataya hai, ya sab akele hi utha rahe ho?"]}
+SIBLING_OPEN_HI = ["Dekh, yeh sach mein heavy hai, aur main isko halke mein nahi lunga.", "Arre, itna sab akele kyun utha rahe ho?",
+                   "Sach bolun toh koi bhi is situation mein pareshaan hota."]
+
 # ---------------------------------------------------------------- coach
 COACH_OPEN = {"en": ["Okay, let's make this manageable.", "Let's turn this into a few small steps.", "Right, let's focus on what you can do next."],
               "hi": ["Chalo, isko chhote steps mein todte hain.", "Theek hai, ab dekhte hain agla kya kar sakte ho."]}
@@ -127,7 +216,17 @@ COACH_PLAN = {
     "relationship": ["Before you talk to them, write what you want them to understand in one sentence. Start the conversation with that."],
     "selfesteem": ["Tonight, write down three things you handled today, however small. Do it every day this week and look back on Sunday."],
 }
-COACH_PLAN_HI = ["Pehla step: jo sabse zaroori hai woh likho. Doosra step: uspe sirf 25 minute kaam karo."]
+COACH_PLAN_HI = {
+    "anxiety": ["Pehla step: ek minute dheere saans lo. Doosra step: exact worry likho. Teesra step: socho sabse zyada kya hone ki sambhavna hai, sabse bura nahi."],
+    "stress": ["Pehla step: sab kuch ek list mein likho. Doosra step: jo sabse pehle due hai, sirf uspe 25 minute kaam karo."],
+    "academic": ["Ek topic chuno aur 25 minute ka timer lagao. Break ke baad khud se teen sawaal pucho, phir aage badho."],
+    "sleep": ["Aaj raat sone se 30 minute pehle phone door rakho. Kal neend achhi na ho tab bhi same time pe utho."],
+    "sad": ["Aaj ke liye bas teen chhoti cheezein: das minute bahar, ek theek se khana, aur ek pasand ke insaan ko message."],
+    "lonely": ["Is hafte ek insaan ko message karo jise tum behtar jaanna chahte ho. Phir ek plan ko haan bolo, chahe awkward lage."],
+    "anger": ["Agli baar gussa badhe toh wahan se hato aur paanch baar dheere saans chhodo. Jawab tabhi do jab body shaant ho jaaye."],
+    "relationship": ["Baat karne se pehle ek line mein likho ki tum unhe kya samjhana chahte ho. Baat usi line se shuru karo."],
+    "selfesteem": ["Aaj raat teen cheezein likho jo tumne aaj sambhali, chahe chhoti hon. Poore hafte yeh karo aur Sunday ko padho."],
+}
 COACH_ASK = {"en": ["Which step will you start with?", "What's one thing you can do in the next hour?", "What might get in the way, and how will you handle it?"],
              "hi": ["Kaunse step se shuru karoge?", "Agle ek ghante mein kya ek cheez kar sakte ho?"]}
 

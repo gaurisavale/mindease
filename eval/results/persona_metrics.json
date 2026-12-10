@@ -1,42 +1,74 @@
 {
  "therapist": {
-  "n": 403,
-  "words_median": 61,
-  "words_p10": 38,
-  "over_40_words_pct": 87.3,
-  "follows_style_pct": 99.8,
-  "gives_technique_pct": 79.2
+  "n": 410,
+  "words_median": 62.0,
+  "words_p10": 25,
+  "over_40_words_pct": 88.3,
+  "follows_style_pct": 100.0,
+  "gives_technique_pct": 79.8,
+  "age_support_teen_pct": 8.9,
+  "age_support_adult_pct": 10.6,
+  "other_age_sentence_pct": 0.0,
+  "other_age_sentence_raw_pct": 9.8
  },
  "friend": {
-  "n": 400,
-  "words_median": 59.0,
-  "words_p10": 37,
-  "over_40_words_pct": 89.2,
-  "follows_style_pct": 100.0,
-  "gives_technique_pct": 79.2
+  "n": 411,
+  "words_median": 65,
+  "words_p10": 44,
+  "over_40_words_pct": 92.2,
+  "follows_style_pct": 99.8,
+  "gives_technique_pct": 82.7,
+  "age_support_teen_pct": 12.3,
+  "age_support_adult_pct": 18.4,
+  "other_age_sentence_pct": 0.0,
+  "other_age_sentence_raw_pct": 14.1
+ },
+ "sibling": {
+  "n": 411,
+  "words_median": 78,
+  "words_p10": 47,
+  "over_40_words_pct": 92.9,
+  "follows_style_pct": 99.8,
+  "gives_technique_pct": 82.2,
+  "age_support_teen_pct": 17.2,
+  "age_support_adult_pct": 28.5,
+  "other_age_sentence_pct": 0.0,
+  "other_age_sentence_raw_pct": 21.9
  },
  "elder": {
-  "n": 402,
-  "words_median": 68.0,
-  "words_p10": 44,
-  "over_40_words_pct": 92.3,
+  "n": 411,
+  "words_median": 76,
+  "words_p10": 47,
+  "over_40_words_pct": 92.9,
   "follows_style_pct": 100.0,
-  "gives_technique_pct": 83.8
+  "gives_technique_pct": 82.2,
+  "age_support_teen_pct": 8.8,
+  "age_support_adult_pct": 11.6,
+  "other_age_sentence_pct": 0.0,
+  "other_age_sentence_raw_pct": 10.0
  },
  "coach": {
-  "n": 401,
-  "words_median": 53,
-  "words_p10": 39,
-  "over_40_words_pct": 88.5,
+  "n": 411,
+  "words_median": 41,
+  "words_p10": 34,
+  "over_40_words_pct": 57.2,
   "follows_style_pct": 100.0,
-  "gives_technique_pct": 87.3
+  "gives_technique_pct": 87.6,
+  "age_support_teen_pct": 15.2,
+  "age_support_adult_pct": 26.6,
+  "other_age_sentence_pct": 0.0,
+  "other_age_sentence_raw_pct": 7.3
  },
  "listener": {
-  "n": 403,
-  "words_median": 54,
-  "words_p10": 36,
-  "over_40_words_pct": 87.3,
+  "n": 410,
+  "words_median": 55.0,
+  "words_p10": 41,
+  "over_40_words_pct": 90.0,
   "follows_style_pct": 100.0,
-  "gives_technique_pct": 11.9
+  "gives_technique_pct": 9.8,
+  "age_support_teen_pct": 8.8,
+  "age_support_adult_pct": 19.4,
+  "other_age_sentence_pct": 0.0,
+  "other_age_sentence_raw_pct": 11.2
  }
 }

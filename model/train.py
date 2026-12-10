@@ -5,7 +5,7 @@
     python model/export.py             # writes public/model/ for the browser
 
 Sequence layout (loss is computed only on the bot's part):
-    <p:style> [<prev> previous bot reply] <user> message <bot> <i:intent> <r:risk> reply <end>
+    <p:style> <a:age> [<prev> previous bot reply] <user> message <bot> <i:intent> <r:risk> reply <end>
 """
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def encode_row(tok: BPE, r: dict, block: int):
         ctx = [sp["<prev>"]] + tok.encode(" " + r["prev"])
     user = [sp["<user>"]] + tok.encode(" " + r["user"])[:48]
     target = [sp["<bot>"], sp[f"<i:{r['intent']}>"], sp[f"<r:{r['risk']}>"]] + tok.encode(" " + r["reply"]) + [sp["<end>"]]
-    style = [sp[f"<p:{r.get('persona') or 'therapist'}>"]]  # reply style chosen by the person (personas.py)
+    style = [sp[f"<p:{r.get('persona') or 'therapist'}>"], sp[f"<a:{r.get('age') or 'adult'}>"]]  # style and age group chosen in the app
     room = block - len(style) - len(user) - len(target)
     if room < 0:
         target = target[: block - len(style) - len(user) - 1] + [sp["<end>"]]

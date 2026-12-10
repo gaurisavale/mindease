@@ -23,7 +23,7 @@ import re
 
 from build_dataset import SIT
 from build_dataset import S as SLOTS
-from tokenizer import BPE, INTENTS, RISKS, PERSONAS
+from tokenizer import BPE, INTENTS, RISKS, PERSONAS, AGES
 from train import ART, DATA, GPT, encode_row, evaluate, load
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +40,8 @@ PARITY_PROMPTS = [
     {"user": "i feel so lonely in my hostel", "persona": "friend"},
     {"user": "i have exams next week and i haven't started", "persona": "coach"},
     {"user": "my parents keep comparing me to my cousin", "persona": "elder"},
+    {"user": "i can't stop overthinking everything", "persona": "sibling", "age": "teen"},
+    {"user": "my partner hits me", "persona": "friend", "age": "teen"},
     {"user": "i feel guilty about what i said to my friend", "persona": "listener"},
 ]
 
@@ -162,7 +164,7 @@ def main():
         json.dump(metrics, fh, indent=1)
 
     config = {"name": "MindEase-GPT", "params": metrics["params"], "cfg": cfg, "tensors": entries,
-              "intents": INTENTS, "risks": RISKS, "personas": PERSONAS, "bytes": len(blob),
+              "intents": INTENTS, "risks": RISKS, "personas": PERSONAS, "ages": AGES, "bytes": len(blob),
               "test": {k: round(test[k], 4) for k in ("loss", "ppl", "intent_acc", "risk_acc")},
               "train_examples": metrics["train_examples"],
               # specifics the model may mention; the app drops any it uses that the person never said

@@ -132,10 +132,10 @@ export class MindEaseGPT {
   /** Complete sentences written before the model became unsure (see confidentText). */
   confident(out, minP) { return confidentText(this, out, minP); }
 
-  prompt(prev, user, persona = 'therapist') {
+  prompt(prev, user, persona = 'therapist', age = 'adult') {
     const { block } = this.cfg;
-    const style = this.tok.id.get(`<p:${persona}>`);
-    const head = style === undefined ? [] : [style]; // models trained before reply styles have no style token
+    // style and age-group tokens; models trained before these existed have neither in their vocabulary
+    const head = [this.tok.id.get(`<p:${persona}>`), this.tok.id.get(`<a:${age}>`)].filter(t => t !== undefined);
     const u = [this.sp.user, ...this.tok.encode(' ' + user).slice(0, 48)];
     let ctx = prev ? [this.sp.prev, ...this.tok.encode(' ' + prev)] : [];
     const room = Math.max(0, block - head.length - u.length - 1 - 180); // leave space for the reply
@@ -150,14 +150,14 @@ export class MindEaseGPT {
    * gets the model's own choice and returns the tag to use. The model's own choice is reported as
    * modelIntent / modelRisk.
    */
-  generate({ prev = '', user, persona = 'therapist', temperature = 0.4, topK = 8, maxNew = 180, rng = Math.random, intent, risk } = {}) {
+  generate({ prev = '', user, persona = 'therapist', age = 'adult', temperature = 0.4, topK = 8, maxNew = 180, rng = Math.random, intent, risk } = {}) {
     const now = () => (globalThis.performance || Date).now();
     const t0 = now();
     let tPrefill = 0, tFirst = 0;
     const own = {};
     const { d, n_layer, block } = this.cfg;
     const cache = { k: Array.from({ length: n_layer }, () => new Float32Array(block * d)), v: Array.from({ length: n_layer }, () => new Float32Array(block * d)) };
-    const ids = this.prompt(prev, user, persona);
+    const ids = this.prompt(prev, user, persona, age);
     let logits;
     ids.forEach((t, pos) => { logits = this.step(t, pos, cache); });
     tPrefill = now() - t0;

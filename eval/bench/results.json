@@ -4,7 +4,7 @@
  "url": "http://localhost:3000/bench.html?auto",
  "runs": {
   "desktop (no throttling)": {
-   "when": "2026-12-09T18:38:39.553Z",
+   "when": "2026-12-10T17:03:35.138Z",
    "device": {
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
     "platform": "Linux",
@@ -18,112 +18,112 @@
    "cold": {
     "gpt": null,
     "clf": null,
-    "download_ms": 244,
-    "init_ms": 54.399999998509884,
+    "download_ms": 185.5,
+    "init_ms": 54.80000000074506,
     "files": [
      {
       "file": "config.json",
-      "bytes": 89540,
-      "ms": 23.600000001490116,
-      "transfer": 22831,
+      "bytes": 97117,
+      "ms": 16.099999997764826,
+      "transfer": 24593,
       "fromCache": false
      },
      {
       "file": "tokenizer.json",
-      "bytes": 30121,
-      "ms": 27.399999998509884,
-      "transfer": 9402,
+      "bytes": 30109,
+      "ms": 17.899999998509884,
+      "transfer": 9419,
       "fromCache": false
      },
      {
       "file": "weights.bin",
       "bytes": 1568480,
-      "ms": 126.10000000149012,
-      "transfer": 1475258,
+      "ms": 94.19999999925494,
+      "transfer": 1475733,
       "fromCache": false
      },
      {
       "file": "classifier.json",
-      "bytes": 2256320,
-      "ms": 243,
-      "transfer": 638869,
+      "bytes": 2314937,
+      "ms": 184,
+      "transfer": 656971,
       "fromCache": false
      }
     ],
     "heap_before_mb": 9.5367431640625,
     "heap_after_load_mb": 9.5367431640625,
-    "bytes": 3944461,
-    "transferred": 2146360,
+    "bytes": 4010643,
+    "transferred": 2166716,
     "first_reply": {
-     "classifier_ms": 2.199999999254942,
-     "first_token_ms": 110.69999999925494,
-     "total_ms": 328.0999999977648,
-     "tokens": 80,
-     "tok_per_s": 363.88760940033785
+     "classifier_ms": 1.800000000745058,
+     "first_token_ms": 107.70000000298023,
+     "total_ms": 244.5,
+     "tokens": 62,
+     "tok_per_s": 446.5592972254622
     },
-    "time_to_first_token_ms": 409.0999999977648
+    "time_to_first_token_ms": 348.0000000037253
    },
    "warm": {
     "gpt": null,
     "clf": null,
-    "download_ms": 52.69999999925494,
-    "init_ms": 32.5,
+    "download_ms": 43.80000000074506,
+    "init_ms": 38,
     "files": [
      {
       "file": "config.json",
-      "bytes": 89540,
-      "ms": 16.099999997764826,
+      "bytes": 97117,
+      "ms": 6.5,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "tokenizer.json",
-      "bytes": 30121,
-      "ms": 18,
+      "bytes": 30109,
+      "ms": 6.300000000745058,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "weights.bin",
       "bytes": 1568480,
-      "ms": 51.400000002235174,
+      "ms": 43.30000000074506,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "classifier.json",
-      "bytes": 2256320,
-      "ms": 52.19999999925494,
+      "bytes": 2314937,
+      "ms": 42.69999999925494,
       "transfer": 0,
       "fromCache": true
      }
     ],
     "heap_before_mb": 9.5367431640625,
     "heap_after_load_mb": 9.5367431640625,
-    "bytes": 3944461,
+    "bytes": 4010643,
     "transferred": 0,
     "first_reply": {
-     "classifier_ms": 0.9000000022351742,
-     "first_token_ms": 54.70000000298023,
-     "total_ms": 302.1000000014901,
-     "tokens": 112,
-     "tok_per_s": 448.66612773107744
+     "classifier_ms": 1,
+     "first_token_ms": 60.399999998509884,
+     "total_ms": 194.20000000298023,
+     "tokens": 62,
+     "tok_per_s": 456.2453253451031
     },
-    "time_to_first_token_ms": 139.90000000223517
+    "time_to_first_token_ms": 142.19999999925494
    },
    "steady": {
     "n": 24,
-    "first_token_ms_p50": 32.19999999925494,
-    "first_token_ms_p95": 52.5,
-    "total_ms_p50": 238.60000000149012,
-    "total_ms_p95": 324.19999999925494,
-    "tok_per_s_p50": 487.67967145604024,
+    "first_token_ms_p50": 37.400000002235174,
+    "first_token_ms_p95": 57.20000000298023,
+    "total_ms_p50": 222.80000000074506,
+    "total_ms_p95": 308,
+    "tok_per_s_p50": 468.4317718940937,
     "classifier_ms_p50": 0.30000000074505806,
-    "tokens_p50": 100
+    "tokens_p50": 85
    },
    "network_rtt_ms": {
-    "p50": 6.699999999254942,
-    "min": 4.399999998509884
+    "p50": 5.5,
+    "min": 4.800000000745058
    },
    "heap_mb": {
     "before": 9.5367431640625,
@@ -133,7 +133,7 @@
    "network": []
   },
   "mid-range Android, emulated (4x CPU, Slow 4G)": {
-   "when": "2026-12-09T18:39:20.792Z",
+   "when": "2026-12-10T17:04:13.489Z",
    "device": {
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
     "platform": "Linux",
@@ -147,112 +147,112 @@
    "cold": {
     "gpt": null,
     "clf": null,
-    "download_ms": 10930.800000000745,
-    "init_ms": 138.60000000149012,
+    "download_ms": 11039.5,
+    "init_ms": 167.5,
     "files": [
      {
       "file": "tokenizer.json",
-      "bytes": 30121,
-      "ms": 344.9000000022352,
-      "transfer": 9402,
+      "bytes": 30109,
+      "ms": 349,
+      "transfer": 9419,
       "fromCache": false
      },
      {
       "file": "config.json",
-      "bytes": 89540,
-      "ms": 556.1999999992549,
-      "transfer": 22831,
+      "bytes": 97117,
+      "ms": 575,
+      "transfer": 24593,
       "fromCache": false
      },
      {
       "file": "classifier.json",
-      "bytes": 2256320,
-      "ms": 6795,
-      "transfer": 638869,
+      "bytes": 2314937,
+      "ms": 6984.199999999255,
+      "transfer": 656971,
       "fromCache": false
      },
      {
       "file": "weights.bin",
       "bytes": 1568480,
-      "ms": 10927.699999999255,
-      "transfer": 1475258,
+      "ms": 11035.39999999851,
+      "transfer": 1475733,
       "fromCache": false
      }
     ],
     "heap_before_mb": 9.5367431640625,
     "heap_after_load_mb": 9.5367431640625,
-    "bytes": 3944461,
-    "transferred": 2146360,
+    "bytes": 4010643,
+    "transferred": 2166716,
     "first_reply": {
-     "classifier_ms": 6,
-     "first_token_ms": 392.5,
-     "total_ms": 1249.199999999255,
-     "tokens": 80,
-     "tok_per_s": 92.343658679135
+     "classifier_ms": 6.299999997019768,
+     "first_token_ms": 396.09999999403954,
+     "total_ms": 1046.8999999985099,
+     "tokens": 62,
+     "tok_per_s": 93.75960651684643
     },
-    "time_to_first_token_ms": 11461.900000002235
+    "time_to_first_token_ms": 11603.09999999404
    },
    "warm": {
     "gpt": null,
     "clf": null,
-    "download_ms": 161.29999999701977,
-    "init_ms": 143.20000000298023,
+    "download_ms": 148,
+    "init_ms": 96.90000000223517,
     "files": [
      {
       "file": "config.json",
-      "bytes": 89540,
-      "ms": 160.10000000149012,
+      "bytes": 97117,
+      "ms": 16.200000002980232,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "tokenizer.json",
-      "bytes": 30121,
-      "ms": 158.39999999850988,
+      "bytes": 30109,
+      "ms": 14.700000002980232,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "weights.bin",
       "bytes": 1568480,
-      "ms": 158.19999999925494,
+      "ms": 140.5,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "classifier.json",
-      "bytes": 2256320,
-      "ms": 159,
+      "bytes": 2314937,
+      "ms": 139.5,
       "transfer": 0,
       "fromCache": true
      }
     ],
     "heap_before_mb": 9.5367431640625,
     "heap_after_load_mb": 9.5367431640625,
-    "bytes": 3944461,
+    "bytes": 4010643,
     "transferred": 0,
     "first_reply": {
-     "classifier_ms": 3.300000000745058,
-     "first_token_ms": 289.30000000074506,
-     "total_ms": 1510.4000000022352,
-     "tokens": 112,
-     "tok_per_s": 90.90164605672307
+     "classifier_ms": 2.5,
+     "first_token_ms": 270.69999999925494,
+     "total_ms": 921.1000000014901,
+     "tokens": 62,
+     "tok_per_s": 93.78843788405652
     },
-    "time_to_first_token_ms": 593.8000000007451
+    "time_to_first_token_ms": 515.6000000014901
    },
    "steady": {
     "n": 24,
-    "first_token_ms_p50": 178,
-    "first_token_ms_p95": 262.69999999925494,
-    "total_ms_p50": 1187.800000000745,
-    "total_ms_p95": 1568.300000000745,
-    "tok_per_s_p50": 98.64188706218728,
-    "classifier_ms_p50": 1.300000000745058,
-    "tokens_p50": 100
+    "first_token_ms_p50": 187.20000000298023,
+    "first_token_ms_p95": 297.1000000014901,
+    "total_ms_p50": 1034.1000000014901,
+    "total_ms_p95": 1460.4000000022352,
+    "tok_per_s_p50": 96.53356735473386,
+    "classifier_ms_p50": 1.4000000022351742,
+    "tokens_p50": 85
    },
    "network_rtt_ms": {
-    "p50": 157.5,
-    "min": 156.30000000074506
+    "p50": 158.89999999850988,
+    "min": 156.60000000149012
    },
    "heap_mb": {
     "before": 9.5367431640625,
@@ -262,7 +262,7 @@
    "network": []
   },
   "low-end Android, emulated (6x CPU, Slow 4G)": {
-   "when": "2026-12-09T18:40:18.398Z",
+   "when": "2026-12-10T17:05:00.679Z",
    "device": {
     "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
     "platform": "Linux",
@@ -276,112 +276,112 @@
    "cold": {
     "gpt": null,
     "clf": null,
-    "download_ms": 10960.400000002235,
-    "init_ms": 235.5,
+    "download_ms": 11053.60000000149,
+    "init_ms": 233.79999999701977,
     "files": [
      {
       "file": "tokenizer.json",
-      "bytes": 30121,
-      "ms": 354,
-      "transfer": 9402,
+      "bytes": 30109,
+      "ms": 356.3999999985099,
+      "transfer": 9419,
       "fromCache": false
      },
      {
       "file": "config.json",
-      "bytes": 89540,
-      "ms": 561.6999999992549,
-      "transfer": 22831,
+      "bytes": 97117,
+      "ms": 562.1000000014901,
+      "transfer": 24593,
       "fromCache": false
      },
      {
       "file": "classifier.json",
-      "bytes": 2256320,
-      "ms": 6853.89999999851,
-      "transfer": 638869,
+      "bytes": 2314937,
+      "ms": 7028.10000000149,
+      "transfer": 656971,
       "fromCache": false
      },
      {
       "file": "weights.bin",
       "bytes": 1568480,
-      "ms": 10954.300000000745,
-      "transfer": 1475258,
+      "ms": 11048.5,
+      "transfer": 1475733,
       "fromCache": false
      }
     ],
     "heap_before_mb": 9.5367431640625,
     "heap_after_load_mb": 9.5367431640625,
-    "bytes": 3944461,
-    "transferred": 2146360,
+    "bytes": 4010643,
+    "transferred": 2166716,
     "first_reply": {
-     "classifier_ms": 9.400000002235174,
-     "first_token_ms": 581.3000000007451,
-     "total_ms": 1858.7000000029802,
-     "tokens": 80,
-     "tok_per_s": 61.921931337164025
+     "classifier_ms": 10.800000000745058,
+     "first_token_ms": 566.4000000022352,
+     "total_ms": 1446.300000000745,
+     "tokens": 62,
+     "tok_per_s": 69.42863646698902
     },
-    "time_to_first_token_ms": 11777.20000000298
+    "time_to_first_token_ms": 11853.800000000745
    },
    "warm": {
     "gpt": null,
     "clf": null,
-    "download_ms": 245.60000000149012,
-    "init_ms": 224.69999999925494,
+    "download_ms": 234.5,
+    "init_ms": 156.30000000074506,
     "files": [
      {
       "file": "config.json",
-      "bytes": 89540,
-      "ms": 125.59999999776483,
+      "bytes": 97117,
+      "ms": 97.60000000149012,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "tokenizer.json",
-      "bytes": 30121,
-      "ms": 125.39999999850988,
+      "bytes": 30109,
+      "ms": 96.69999999925494,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "weights.bin",
       "bytes": 1568480,
-      "ms": 243.80000000074506,
+      "ms": 230.69999999925494,
       "transfer": 0,
       "fromCache": true
      },
      {
       "file": "classifier.json",
-      "bytes": 2256320,
-      "ms": 241.60000000149012,
+      "bytes": 2314937,
+      "ms": 230.60000000149012,
       "transfer": 0,
       "fromCache": true
      }
     ],
     "heap_before_mb": 9.5367431640625,
     "heap_after_load_mb": 9.5367431640625,
-    "bytes": 3944461,
+    "bytes": 4010643,
     "transferred": 0,
     "first_reply": {
-     "classifier_ms": 4.800000000745058,
-     "first_token_ms": 427.0000000037253,
-     "total_ms": 2245.199999999255,
-     "tokens": 112,
-     "tok_per_s": 61.05274737370687
+     "classifier_ms": 6.699999999254942,
+     "first_token_ms": 382.80000000074506,
+     "total_ms": 1213.8999999985099,
+     "tokens": 62,
+     "tok_per_s": 73.3967031646782
     },
-    "time_to_first_token_ms": 897.3000000044703
+    "time_to_first_token_ms": 773.6000000014901
    },
    "steady": {
     "n": 24,
-    "first_token_ms_p50": 269.4999999962747,
-    "first_token_ms_p95": 429.19999999925494,
-    "total_ms_p50": 1916.0999999977648,
-    "total_ms_p95": 2460.900000002235,
-    "tok_per_s_p50": 61.850569024779,
-    "classifier_ms_p50": 1.699999999254942,
-    "tokens_p50": 100
+    "first_token_ms_p50": 240.09999999776483,
+    "first_token_ms_p95": 380.9000000022352,
+    "total_ms_p50": 1464.8999999985099,
+    "total_ms_p95": 1846.6000000014901,
+    "tok_per_s_p50": 71.27709707816553,
+    "classifier_ms_p50": 1.2000000029802322,
+    "tokens_p50": 85
    },
    "network_rtt_ms": {
-    "p50": 160.90000000223517,
-    "min": 155.79999999701977
+    "p50": 164.5,
+    "min": 155.90000000223517
    },
    "heap_mb": {
     "before": 9.5367431640625,
