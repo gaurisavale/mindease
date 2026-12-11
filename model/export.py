@@ -115,6 +115,27 @@ def vetted_bank():
     return out
 
 
+def relevance_config():
+    """Which situations each shown sentence was written for, plus the rules in relevance.py."""
+    from relevance import TRIGGERS, RISK_SITUATIONS, CLARIFY, FOLLOW_UPS, GENERAL
+    owners = {}
+    with open(os.path.join(DATA, "train.jsonl"), encoding="utf-8") as fh:
+        for line in fh:
+            r = json.loads(line)
+            sit = "follow" if r["situation"].startswith("follow_") else r["situation"]
+            for x in re.split(r"(?<=[.?!।])\s+", r["reply"]):
+                if x.strip():
+                    owners.setdefault(norm_sentence(x), set()).add(sit)
+    names = sorted({s for v in owners.values() for s in v})
+    idx = {n: i for i, n in enumerate(names)}
+    from build_dataset import SIT
+    tags = {n: (SIT[n]["tag"] if n in SIT else None) for n in names}
+    return {"situations": names, "situation_tags": tags,
+            "sentence_situations": {k: sorted(idx[s] for s in v) for k, v in owners.items()},
+            "triggers": TRIGGERS, "general": GENERAL, "risk_situations": RISK_SITUATIONS, "clarify": CLARIFY,
+            "follow_ups": {k: [[a, b] for a, b in v] for k, v in FOLLOW_UPS.items()}}
+
+
 def vetted_sentences():
     return sorted(vetted_bank())
 
@@ -163,7 +184,7 @@ def main():
     with open(os.path.join(ART, "metrics.json"), "w") as fh:
         json.dump(metrics, fh, indent=1)
 
-    config = {"name": "MindEase-GPT", "params": metrics["params"], "cfg": cfg, "tensors": entries,
+    config = {"relevance": relevance_config(), "name": "MindEase-GPT", "params": metrics["params"], "cfg": cfg, "tensors": entries,
               "intents": INTENTS, "risks": RISKS, "personas": PERSONAS, "ages": AGES, "bytes": len(blob),
               "test": {k: round(test[k], 4) for k in ("loss", "ppl", "intent_acc", "risk_acc")},
               "train_examples": metrics["train_examples"],

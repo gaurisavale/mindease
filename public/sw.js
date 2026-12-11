@@ -1,7 +1,7 @@
 // MindEase service worker: after the first visit the app, MindEase-GPT and the classifier are kept on the
 // device, so the chat keeps working in airplane mode. Pages: network first, cached copy when offline.
 // Everything else (scripts, model files): cached copy first, refreshed in the background.
-const CACHE = 'mindease-v4';
+const CACHE = 'mindease-v5';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.add('./').catch(() => {}))); });
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);

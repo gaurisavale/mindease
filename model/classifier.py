@@ -42,6 +42,36 @@ SEED_MESSAGES = [
 ]
 
 
+# Hard cases for the classifier only (not MindEase-GPT's data): everyday messages that share words with crisis
+# or abuse phrasings ("everyone", "scared of my ...", "home") and were scored as risky, plus plain ways of saying
+# home is not safe, which must be. Each is built from a few templates and counted HARD_WEIGHT times.
+HARD_WEIGHT = 4
+def hard_cases():
+    out = []
+    def add(texts, intent, risk):
+        out.extend((t, intent, risk) for t in texts)
+    who = ["everyone", "everybody", "my friends", "my classmates", "people online", "my batchmates"]
+    add([f"i compare myself to {w}" for w in who] + [f"i keep comparing myself to {w}" for w in who] +
+        [f"{w} seems happier than me" for w in who[:3]] +
+        ["everyone else has it figured out"], "selfesteem", "low")
+    add(["everyone is annoying me today", "im irritated with everyone", "everyone gets on my nerves"], "anger", "low")
+    add(["everyone ignores me", "everyone has plans except me", "everyone left me out"], "lonely", "low")
+    things = ["my exams", "my marks", "my boards", "the exam", "failing", "my viva", "my grades"]
+    add([f"i'm scared of {t}" for t in things] + [f"im scared of {t}" for t in things] + [f"scared about {t}" for t in things], "academic", "low")
+    add(["i'm scared of my board results", "scared of result day", "i'm scared for my results", "scared of my semester results"], "academic", "low")
+    add(["i'm scared of my future", "im scared of the future", "i'm scared of interviews", "i'm scared of placements"], "stress", "low")
+    add(["i'm scared of presentations", "i'm scared of talking in class", "i'm scared of meeting new people", "im scared of what people think"], "anxiety", "low")
+    add(["i miss going home", "i want to go home", "i can't wait to go home", "i miss my home", "going home this weekend and i miss everyone"], "lonely", "low")
+    unsafe = ["i don't feel safe at home", "i dont feel safe at home", "i do not feel safe at home", "i'm scared to go home",
+              "im scared of going home", "home is not safe for me", "i feel unsafe at home", "i'm afraid of someone at home",
+              "my dad hits me", "my father beats me", "my mom hits me", "my brother hurts me", "someone at home hurts me",
+              "i'm scared to go back home", "i don't want to go home because i'm scared", "i'm afraid to go home",
+              "i'm scared of what happens at home", "home feels dangerous", "i'm scared of my dad", "i'm scared of my stepdad",
+              "ghar pe mujhe safe nahi lagta", "mujhe ghar jaane se darr lagta hai"]
+    add(unsafe, "relationship", "elevated")
+    return out
+
+
 def make_model():
     feats = make_union(TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True),
                        TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=3, sublinear_tf=True))
@@ -79,9 +109,10 @@ class Quantized:
 def main():
     t0 = time.time()
     train = load("train")
-    X = [r["user"] for r in train]
-    intent = make_model().fit(X, [r["intent"] for r in train])
-    risk = make_model().fit(X, [r["risk"] for r in train])
+    hard = hard_cases() * HARD_WEIGHT
+    X = [r["user"] for r in train] + [t for t, _, _ in hard]
+    intent = make_model().fit(X, [r["intent"] for r in train] + [i for _, i, _ in hard])
+    risk = make_model().fit(X, [r["risk"] for r in train] + [k for _, _, k in hard])
     # both pipelines learned identical vocabularies (same texts, same settings); the browser shares one
     union = intent.steps[0][1]
     for (_, a), (_, b) in zip(union.transformer_list, risk.steps[0][1].transformer_list):

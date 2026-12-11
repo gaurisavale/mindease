@@ -26,7 +26,8 @@ acts |= {norm_sentence(x) for plan in COACH_PLAN.values() for t in plan for x in
 data = json.load(open(os.path.join(HERE, 'results', 'personas.json')))
 res = {}
 for p, rows in data.items():
-    shown = [r for r in rows if r.get('shown')]
+    every = [r for r in rows if r.get('shown')]
+    shown = [r for r in every if not r.get('clarified')]  # clarifying questions are counted separately
     words = [len(r['shown'].split()) for r in shown]
     follows = advice = 0
     age_n = {'teen': 0, 'adult': 0}; age_own = {'teen': 0, 'adult': 0}; age_wrong = 0; raw_wrong = 0
@@ -38,7 +39,7 @@ for p, rows in data.items():
         a = r.get('age', 'adult'); other = 'adult' if a == 'teen' else 'teen'
         age_n[a] += 1; age_own[a] += bool(AGE_RX[a].search(r['shown'])); age_wrong += bool(AGE_RX[other].search(r['shown']))
         raw_wrong += bool(AGE_RX[other].search(r.get('raw') or ''))  # before the app's age filter
-    res[p] = {'n': len(shown), 'words_median': st.median(words), 'words_p10': sorted(words)[len(words) // 10],
+    res[p] = {'n': len(every), 'clarified_pct': round(100 * (len(every) - len(shown)) / len(every), 1), 'n_replies': len(shown), 'words_median': st.median(words), 'words_p10': sorted(words)[len(words) // 10],
               'over_40_words_pct': round(100 * sum(w > 40 for w in words) / len(words), 1),
               'follows_style_pct': round(100 * follows / len(shown), 1), 'gives_technique_pct': round(100 * advice / len(shown), 1),
               'age_support_teen_pct': round(100 * age_own['teen'] / max(1, age_n['teen']), 1), 'age_support_adult_pct': round(100 * age_own['adult'] / max(1, age_n['adult']), 1),
