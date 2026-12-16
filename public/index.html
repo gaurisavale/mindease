@@ -1071,10 +1071,38 @@ let chatStarted = false, busy = false;
 const msgList = $('#msgList'), msgs = $('#msgs');
 const scrollDown = () => requestAnimationFrame(() => msgs.scrollTop = msgs.scrollHeight);
 
-function renderQuick() {
-  const row = $('#quickRow'); row.replaceChildren();
-  I18N[lang].quick.forEach((l, i) => row.append(el('button', { class: 'chip', text: l, onclick: () => userSend(lang === 'en' ? QUICK_SEND[i] : l, l) })));
+// Quick responses follow the conversation: while the person types, they offer ways to say more about what is
+// being typed; after a reply, they dig further into the same problem (without repeating the reply's own chips).
+function situationOf(text) {
+  const R = relCompile(); if (!R || !text) return null;
+  const u = relNorm(text);
+  const hits = Object.keys(R.follow_ups).filter(o => relRx[o] && !R.triggers[o].startsWith('^') && relRx[o].test(u));
+  return hits.find(o => !R.general.includes(o)) || hits[0] || null;
 }
+function quickChips(typed) {
+  const R = gptConfig?.relevance;
+  if (!R) return null;
+  const sit = typed ? situationOf(typed) : (memory.topic || null);
+  if (!sit) return null;
+  const shown = new Set(typed ? [] : (memory.lastChips || []).map(c => c.label));
+  const tools = [{ label: 'Breathing break', action: 'breathe:box' }, { label: 'Challenge a thought', action: 'reframe' }, { label: 'Write it down', action: 'journal' }];
+  const pool = [...followUps(sit, R.situation_tags[sit]), ...(CHIPS_FOR[R.situation_tags[sit]] || []).filter(c => c.action), ...tools];
+  const seen = new Set(), out = [];
+  for (const c of pool) if (!shown.has(c.label) && !seen.has(c.label)) { seen.add(c.label); out.push(c); }
+  return out.length ? out.slice(0, 4) : null;
+}
+function renderQuick(typed = '') {
+  const row = $('#quickRow'); if (!row) return;
+  let chips = null;
+  try { // runs once at start-up too, before the chat state and models exist
+    const latin = !typed || !/[\u0900-\u097F]/.test(typed);
+    if (latin && (lang === 'en' || typed || memory.topic)) chips = quickChips(typed.trim());
+  } catch { chips = null; }
+  row.replaceChildren();
+  if (chips) chips.forEach(c => row.append(el('button', { class: 'chip', text: c.label, onclick: () => c.action ? doAction(c.action) : userSend(c.send, c.label) })));
+  else I18N[lang].quick.forEach((l, i) => row.append(el('button', { class: 'chip', text: l, onclick: () => userSend(lang === 'en' ? QUICK_SEND[i] : l, l) })));
+}
+let quickTimer = 0;
 function bubble(role, content, extraClass = '') {
   const b = el('div', { class: 'bubble' });
   if (typeof content === 'string') b.append(el('div', { class: 'txt', text: content })); else b.append(content);
@@ -1100,6 +1128,9 @@ function botSay(r, opts = {}) {
   if (r.extra) content.append(r.extra);
   if (r.chips) content.append(chipRow(r.chips));
   bubble('bot', content, opts.cls || '');
+  memory.lastChips = r.chips || [];
+  memory.topic = r.situation || situationOf(memory.lastUser) || memory.topic || null;
+  renderQuick();
   if (r.action) doAction(r.action, true);
 }
 function typingThen(fn, len = 80) {
@@ -1265,6 +1296,7 @@ function userSend(text, label) {
   }
   bubble('user', label || text);
   history.push({ role: 'user', content: text });
+  memory.lastUser = text;
   $('#chatInput').value = ''; $('#sendBtn').disabled = true;
   memory.turns++;
   const a = analyze(text); lastAnalysis = a;
@@ -1312,7 +1344,7 @@ const fromModelDir = (file, loader) => {
   return tryDir('model/').catch(() => tryDir('public/model/'));
 };
 function loadGPT() {
-  if (!gptPromise) gptPromise = fromModelDir('mindease-gpt.js', 'loadMindEaseGPT').catch(e => { gptPromise = null; throw e; });
+  if (!gptPromise) gptPromise = fromModelDir('mindease-gpt.js', 'loadMindEaseGPT').then(g => { gptConfig = g.config; return g; }).catch(e => { gptPromise = null; throw e; });
   return gptPromise;
 }
 // TF-IDF + logistic regression (model/classifier.py): picks the intent and votes on risk; MindEase-GPT writes the reply.
@@ -1342,7 +1374,7 @@ function relCompile() {
 }
 function relevance(reply, user, prev, risk) {
   const R = relCompile();
-  if (!R) return { ok: true, situation: null, off: [] };
+  if (!R) return { ok: true, situation: null, off: [], text: reply, pruned: 0 };
   const u = relNorm(user), p = relNorm(prev), supported = { ...supportedIntents(prev), ...supportedIntents(user) };
   const evidence = o => !relRx[o] || relRx[o].test(u) || (!R.triggers[o].startsWith('^') && relRx[o].test(p))
     || (R.general.includes(o) && supported[R.situation_tags[o]])
@@ -1393,6 +1425,7 @@ function chooseIntent(user, cls, prev = '') {
   if (!all.length) return c;
   const spec = all.filter(k => sup[k].specific);
   const byProb = arr => arr.sort((a, b) => (cls.intent.probs[b] || 0) - (cls.intent.probs[a] || 0))[0];
+  if (!sup[c] && !spec.length && cls.intent.p >= 0.5) return c;        // only broad words point elsewhere ("a lot"): trust a confident classifier
   if (!sup[c]) return byProb(spec.length ? spec : all);                 // no sign of the classifier's intent at all
   if (!sup[c].specific && spec.length && cls.intent.p < 0.6) return byProb(spec); // only broad signs, and the classifier is unsure
   return c;
@@ -1563,7 +1596,7 @@ async function localReply() {
     const r = ground(b, user + ' ' + prev, gpt.config.slots);
     wantLang = null;
     const rel = relevance(r, user, (prevUser + ' ' + prev).trim(), o.risk);
-    const cand = { out: o, text: t, before: b, reply: rel.ok ? rel.text : r, wrongLang: wl, rel };
+    const cand = { out: o, text: t, before: b, reply: rel.ok && typeof rel.text === 'string' ? rel.text : r, wrongLang: wl, rel };
     // prefer a relevant reply; among relevant ones, the longest
     if (!best || (rel.ok && !best.rel.ok) || (rel.ok === best.rel.ok && words(r) > words(best.reply))) best = cand;
   } while (tries < 4 && (!best.rel.ok || (tries < 3 && wantsLong(best.out) && words(best.reply) < 41) || best.reply.length < 12));
@@ -1597,6 +1630,7 @@ async function localReply() {
   const risk = out.risk, flagged = risk === 'high' || risk === 'elevated';
   return {
     type: risk === 'high' ? 'crisis-soft' : 'reply', reply, intent: intent || out.intent, risk_level: risk,
+    situation: clarified ? null : rel.situation,
     suggestions: clarified ? (CHIPS_FOR[intent || out.intent] || []) : followUps(rel.situation, out.intent), helplines: flagged ? helplinesFor() : undefined,
     helpline_style: risk === 'high' ? 'full' : risk === 'elevated' ? 'compact' : undefined,
     source: 'llm', model: `MindEase-GPT ${(gpt.config.params / 1e6).toFixed(1)}M${clf ? ' + TF-IDF classifier' : ''} (in browser)`, latency_ms: Math.round(trace.ms),
@@ -1641,7 +1675,7 @@ async function askModel(a, key) {
         ? el('p', { class: 'soft-help' }, 'If it ever gets heavy, Tele-MANAS is free and 24/7: ', el('span', { class: 'hn', text: '14416' }),
             ...(memory.age === 'teen' ? ['. Under 18: Child Helpline ', el('span', { class: 'hn', text: '1098' })] : []))
         : null;
-    botSay({ t: data.reply, chips: data.suggestions && data.suggestions.length ? data.suggestions : null, extra },
+    botSay({ t: data.reply, chips: data.suggestions && data.suggestions.length ? data.suggestions : null, extra, situation: data.situation },
       { raw: true, cls: data.type === 'crisis-soft' ? 'crisis' : '' });
   } catch (e) {
     stop();
@@ -1654,7 +1688,10 @@ async function askModel(a, key) {
   }
 }
 
-$('#chatInput').addEventListener('input', e => $('#sendBtn').disabled = busy || !e.target.value.trim());
+$('#chatInput').addEventListener('input', e => {
+  $('#sendBtn').disabled = busy || !e.target.value.trim();
+  clearTimeout(quickTimer); quickTimer = setTimeout(() => renderQuick(e.target.value), 150);
+});
 $('#chatForm').addEventListener('submit', e => { e.preventDefault(); userSend($('#chatInput').value); });
 
 /* ---------- inspector ---------- */

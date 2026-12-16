@@ -39,7 +39,7 @@ TRIGGERS = {
     "procrastination": r"procrastinat|done nothing|haven'?t (done|started|studied)|nothing done|(can'?t|cannot|unable to|make myself|how to|never) (get )?start|start(ing)? (my|the|on|studying|anything|work)|putting (it )?off|put off|phone|youtube|motivat|lazy|delay|due|deadline|assignment|instagram|reels|scroll|taal|focus|distract|study|padh",
     "vague_study": r"^\W*(um |uh |my |the |about )?(exams?|college|studies|grades|results?|board exams|marks|school|assignments|placements|padhai|college ka|mere marks|stduies)\W*\W*$",
     # sleep
-    "sleep": r"sleep|slept|awake|(every|all|at|whole|each) night|nights\b|insomnia|\bbed\b|lie down|lying|ceiling|[0-9] ?am\b|dream|nightmare|neend|raat|so nahi|नींद|रात|झोप|रात्री",
+    "sleep": r"sleep|slept|awake|wak(e|ing) up|(every|all|at|whole|each) night|nights\b|insomnia|\bbed\b|lie down|lying|ceiling|[0-9] ?am\b|dream|nightmare|neend|raat|so nahi|नींद|रात|झोप|रात्री",
     # sad family
     "grief": r"died|\bdead\b|death|passed|pass(ed)? away|lost (my|him|her|them|someone)|\bloss\b|funeral|grief|griev|miss (him|her|them)|no more|guzar|nahi rahe|expired|गुज़र|निधन|मृत्यु|मौत|गेले|गेली|वारले|person i lost|i lost (my|him|her|them)|lost someone",
     "hopeless": r"hopeless|no hope|the point|no point|point (of|in) (trying|living|anything|it)|give up|giving up|never (get|be|change)|nothing (will|ever|works|matters)|can'?t (do this|go on|keep|take)|tired of|stuck|pointless|motions|anymore|umeed|koi fayda|kuch nahi hoga|drained of|change for me|why bother",
