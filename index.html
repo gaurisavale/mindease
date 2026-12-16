@@ -1088,7 +1088,7 @@ function quickChips(typed) {
   const tools = [{ label: 'Breathing break', action: 'breathe:box' }, { label: 'Challenge a thought', action: 'reframe' }, { label: 'Write it down', action: 'journal' }];
   const pool = [...followUps(sit, R.situation_tags[sit]), ...(CHIPS_FOR[R.situation_tags[sit]] || []).filter(c => c.action), ...tools];
   const seen = new Set(), out = [];
-  for (const c of pool) if (!shown.has(c.label) && !seen.has(c.label)) { seen.add(c.label); out.push(c); }
+  for (const c of freshChips(pool)) if (!shown.has(c.label) && !seen.has(c.label)) { seen.add(c.label); out.push(c); }
   return out.length ? out.slice(0, 4) : null;
 }
 function renderQuick(typed = '') {
@@ -1437,7 +1437,7 @@ function chooseIntent(user, cls, prev = '') {
 // previous message, so it is read in context; a high-risk reading of the message alone is always kept.
 function classifyIn(clf, user, prev) {
   const own = clf.predict(user);
-  if (!prev || Object.keys(supportedIntents(user)).length || user.split(/\s+/).filter(Boolean).length > 8) return own;
+  if (!prev || Object.values(supportedIntents(user)).some(e => e.specific) || user.split(/\s+/).filter(Boolean).length > 8) return own;
   const ctx = clf.predict(prev + '. ' + user);
   return own.risk.label === 'high' ? { ...ctx, risk: own.risk } : ctx;
 }
@@ -1547,6 +1547,26 @@ function langOk(sentence) {
   return !langs || langs.includes(wantLang);
 }
 
+// Repetition: replies should not repeat what MindEase said in the last few turns, and chips should not offer
+// what the person has already said or sent.
+const sameNorm = t => (t || '').toLowerCase().replace(/[’']/g, "'").replace(/n't\b/g, ' not').replace(/\b(arent|isnt|dont|doesnt|didnt|cant|wont|wasnt|werent)\b/g, w => w.slice(0, -2) + ' not')
+  .replace(/\b(we|you|they)'re\b/g, '$1 are').replace(/\bi'm\b|\bim\b/g, 'i am').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const REP_STOP = new Set('i me my we our you your they them their he she it is am are was were be been a an the and or but to of in on for with at so just really very this that not have has had do does did'.split(' '));
+const contentWords = t => new Set(sameNorm(t).split(' ').filter(w => w && !REP_STOP.has(w)));
+function saidBefore(text) {
+  const c = contentWords(text); if (!c.size) return false;
+  const mine = history.filter(m => m.role === 'user').slice(-3).map(m => m.content);
+  if (mine.some(m => sameNorm(m) === sameNorm(text))) return true;
+  const told = new Set(); mine.forEach(m => contentWords(m).forEach(w => told.add(w)));   // what the last few messages already said
+  let both = 0; c.forEach(w => { if (told.has(w)) both++; });
+  return both / c.size >= 0.75;
+}
+const freshChips = chips => (chips || []).filter(c => c.action || !saidBefore(c.send || c.label));
+function recentBotSentences(n = 3) {
+  const out = new Set();
+  history.filter(m => m.role === 'assistant').slice(-n).forEach(m => (m.content || '').split(/(?<=[.?!।])\s+/).forEach(x => x.trim() && out.add(sameNorm(x))));
+  return out;
+}
 async function localReply() {
   const [gpt, clf] = await Promise.all([loadGPT(), loadClassifier().catch(() => null)]);
   gptConfig = gpt.config;
@@ -1583,9 +1603,17 @@ async function localReply() {
   const sentsOf = t => t ? t.split(/(?<=[.?!।])\s+/).filter(Boolean) : [];
   const words = t => (t || '').split(/\s+/).filter(Boolean).length;
   let best = null;
+  const said = recentBotSentences();
   do {
     tries++;
-    const o = gpt.generate({ prev, user, persona: memory.persona || 'therapist', age: memory.age || 'teen', intent: intentForTry(user, prevUser, cls, tries), risk: own => combineRisk(own, cls) });
+    const repeating = best && best.rep > 0;  // vary the wording when the last try repeated earlier replies
+    // tries 3-4 leave out the previous reply (a small model sometimes drifts to its topic) and, for a message
+    // with no specific topic of its own ("we had a big fight"), write for it together with the person's last message
+    // ...or, on the last try, as one of the conversation topic's own training messages, which the model knows well
+    const vague = !Object.values(supportedIntents(user)).some(e => e.specific);
+    const topicMsg = memory.topic && (gpt.config.relevance?.follow_ups?.[memory.topic] || []).find(c => !c[1].startsWith('@'))?.[1];
+    const genUser = tries === 4 && vague && topicMsg ? topicMsg : tries >= 3 && prevUser && vague ? prevUser + '. ' + user : user;
+    const o = gpt.generate({ prev: tries >= 3 ? '' : prev, user: genUser, persona: memory.persona || 'therapist', age: memory.age || 'teen', intent: intentForTry(user, prevUser, cls, tries), risk: own => combineRisk(own, cls), temperature: repeating ? 0.75 : 0.4 });
     if (o.risk === 'high') { best = { out: o, text: HIGH_RISK_TEXT, before: HIGH_RISK_TEXT, reply: HIGH_RISK_TEXT, wrongLang: 0, rel: { ok: true, situation: null, off: [] } }; break; }
     const t = gpt.confident(o);
     const b = t.replace(/\s+/g, ' ').trim();
@@ -1593,17 +1621,27 @@ async function localReply() {
     const reviewed = sentsOf(b).filter(x => vetted(x, memory.name));
     wantLang = lang;
     const wl = reviewed.filter(x => !langOk(x)).length;
-    const r = ground(b, user + ' ' + prev, gpt.config.slots);
+    const r = ground(b, genUser + ' ' + user + ' ' + prevUser + ' ' + prev, gpt.config.slots); // details from this or the previous message are known
     wantLang = null;
-    const rel = relevance(r, user, (prevUser + ' ' + prev).trim(), o.risk);
-    const cand = { out: o, text: t, before: b, reply: rel.ok && typeof rel.text === 'string' ? rel.text : r, wrongLang: wl, rel };
-    // prefer a relevant reply; among relevant ones, the longest
-    if (!best || (rel.ok && !best.rel.ok) || (rel.ok === best.rel.ok && words(r) > words(best.reply))) best = cand;
-  } while (tries < 4 && (!best.rel.ok || (tries < 3 && wantsLong(best.out) && words(best.reply) < 41) || best.reply.length < 12));
+    const rel = relevance(r, genUser === user ? user : user + ' ' + genUser, (prevUser + ' ' + prev).trim(), o.risk);
+    let shown = rel.ok && typeof rel.text === 'string' ? rel.text : r;
+    // drop sentences said in the last few replies when enough new ones remain
+    const ss = sentsOf(shown), fresh = ss.filter(x => !said.has(sameNorm(x)));
+    if (fresh.length < ss.length && fresh.length >= 2 && words(fresh.join(' ')) >= 15 && fresh.some(x => !/\?$/.test(x))) shown = fresh.join(' ');
+    const repCount = sentsOf(shown).filter(x => said.has(sameNorm(x))).length;
+    const cand = { out: o, text: t, before: b, reply: shown, wrongLang: wl, rel, rep: repCount };
+    // prefer a relevant reply; then one that does not repeat earlier replies; then the longest
+    if (!best || (rel.ok && !best.rel.ok) || (rel.ok === best.rel.ok && (repCount < best.rep || (repCount === best.rep && words(shown) > words(best.reply))))) best = cand;
+  } while (tries < 4 && (!best.rel.ok || best.rep > 0 || (tries < 3 && wantsLong(best.out) && words(best.reply) < 41) || best.reply.length < 12));
   ({ out, text, before, reply, wrongLang } = best);
   const rel = best.rel;
-  const clarified = !rel.ok && out.risk !== 'high';
-  if (clarified) reply = clarifyFor(lang, intent || out.intent, user); // nothing relevant: ask instead of guessing
+  let clarified = !rel.ok && out.risk !== 'high';
+  let ruled = false;
+  if (clarified && memory.lastClarified && lang === 'en' && R[intent || out.intent]) {
+    // never ask twice in a row: answer with the authors' general reply for the topic instead
+    reply = fill(respond(intent || out.intent).t); clarified = false; ruled = true;
+  } else if (clarified) reply = clarifyFor(lang, intent || out.intent, user); // nothing relevant: ask instead of guessing
+  memory.lastClarified = clarified;
   const trace = { persona: memory.persona || 'therapist', age: memory.age || 'teen', classifier: cls && { ...cls, ms: clfMs }, gpt: { intent: out.modelIntent, risk: out.modelRisk, raw: out.reply, tokens: out.tokensOut, ms: out.ms, firstTokenMs: out.firstTokenMs }, checks: [] };
   const check = (name, ok, note) => trace.checks.push({ name, ok, note });
   if (out.risk === 'high') check('high risk → fixed safe message', false, 'generated text discarded');
@@ -1616,7 +1654,7 @@ async function localReply() {
     check('more than 40 words (regenerates up to 3 times)', words(reply) > 40 || !wantsLong(out), `${words(reply)} words, ${tries} ${tries > 1 ? 'tries' : 'try'}`);
     const other = sentsOf(before).length - unvetted - wrongLang - sentsOf(reply).length;
     check('grounding (names, details)', other <= 0, other > 0 ? 'removed unsupported detail' : 'nothing unsupported');
-    check('relevant to the message (regenerates up to 4 times)', !clarified, clarified ? `no relevant reply in ${tries} tries (e.g. "${(rel.off[0] || '').slice(0, 60)}"), asked a clarifying question` : `written for: ${rel.situation || 'general'}${rel.pruned ? `; dropped ${rel.pruned} off-topic sentence${rel.pruned > 1 ? 's' : ''}` : ''}`);
+    check('relevant to the message (regenerates up to 4 times)', !clarified, clarified ? `no relevant reply in ${tries} tries (e.g. "${(rel.off[0] || '').slice(0, 60)}"), asked a clarifying question` : ruled ? `no relevant reply in ${tries} tries, and the last reply was already a question: used the general ${intent || out.intent} reply` : `written for: ${rel.situation || 'general'}${rel.pruned ? `; dropped ${rel.pruned} off-topic sentence${rel.pruned > 1 ? 's' : ''}` : ''}`);
   }
   // re-answering an earlier message in a new language can fail (the model answers in the message's own language)
   if (prefix) reply = reply.length >= 12 ? prefix + ' ' + reply : prefix + ({ en: ' Could you tell me again what\'s going on?', hi: ' Ek baar phir batao, kya chal raha hai?', dev: ' एक बार फिर बताइए, क्या चल रहा है?', mr: ' पुन्हा एकदा सांगा, काय चाललंय?' })[memory.lang];
@@ -1631,7 +1669,7 @@ async function localReply() {
   return {
     type: risk === 'high' ? 'crisis-soft' : 'reply', reply, intent: intent || out.intent, risk_level: risk,
     situation: clarified ? null : rel.situation,
-    suggestions: clarified ? (CHIPS_FOR[intent || out.intent] || []) : followUps(rel.situation, out.intent), helplines: flagged ? helplinesFor() : undefined,
+    suggestions: freshChips(clarified ? (CHIPS_FOR[intent || out.intent] || []) : followUps(rel.situation, out.intent)), helplines: flagged ? helplinesFor() : undefined,
     helpline_style: risk === 'high' ? 'full' : risk === 'elevated' ? 'compact' : undefined,
     source: 'llm', model: `MindEase-GPT ${(gpt.config.params / 1e6).toFixed(1)}M${clf ? ' + TF-IDF classifier' : ''} (in browser)`, latency_ms: Math.round(trace.ms),
     usage: { input: out.tokensIn, output: out.tokensOut }, trace
