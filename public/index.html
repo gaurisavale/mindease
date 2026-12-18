@@ -1042,6 +1042,8 @@ const R = {
   help: [
     { t: "I'm here for you{name}. Here's what I can do:\n\nListen whenever you want to talk\nGuide you through breathing and grounding\nHelp you challenge negative thoughts with CBT\nRun quick self-check assessments\n\nIf you're ever in danger or thinking about hurting yourself, I'll connect you with people who can help right away. What feels most useful right now?", chips: [{ label: 'Just listen', send: 'I just want to talk' }, { label: 'Breathing exercise', action: 'breathe:box' }, { label: 'Challenge a thought', action: 'reframe' }, { label: 'Take an assessment', action: 'assess' }] }
   ],
+  others: [{ noTopic: true, t: "Sure, breathing is just one tool. A few others that help in different ways:\n\n5-4-3-2-1 grounding: name 5 things you see, 4 you can touch, 3 you hear. It pulls your attention out of your head and into the room.\nWorry dump: write everything down for 5 minutes. Your brain stops rehearsing what is saved somewhere.\nChallenge the thought: ask \"what's the most likely outcome, not the worst one?\"\nMove for 10 minutes: a short walk or stretch burns off the stress energy.\nText someone you trust: even a small chat makes things feel lighter.\n\nWhich one do you want to try?", chips: [{ label: 'Try grounding', send: 'grounding exercise' }, { label: 'Worry dump', action: 'journal' }, { label: 'Challenge a thought', action: 'reframe' }, { label: 'Just talk', send: 'I just want to talk' }] }],
+  othersHi: [{ noTopic: true, t: "Bilkul, breathing sirf ek tareeka hai. Kuch aur cheezein jo help karti hain:\n\n5-4-3-2-1 grounding: 5 cheezein jo dikh rahi hain, 4 jo chhoo sakte ho, 3 jo sun sakte ho. Dhyaan dimaag se nikal ke kamre mein aata hai.\nWorry dump: 5 minute sab kuch likh do. Jo likh diya, dimaag use baar baar nahi dohrata.\nSoch ko challenge karo: \"sabse buri nahi, sabse zyada possible baat kya hai?\"\n10 minute chalo ya stretch karo: stress ki energy nikal jaati hai.\nKisi bharose wale ko message karo: chhoti si baat bhi halka kar deti hai.\n\nKaunsa try karna chahoge?", chips: [{ label: 'Grounding', send: 'grounding exercise' }, { label: 'Worry dump', action: 'journal' }, { label: 'Soch ko challenge karo', action: 'reframe' }, { label: 'Bas baat karni hai', send: 'I just want to talk' }] }],
   talk: [{ t: "Of course. I'm listening, take all the time you need. What's been on your mind?" }],
   breathe: [{ t: "Let's do it together. Follow the circle: breathe in as it grows, out as it shrinks. Press Done whenever you're ready.", action: 'breathe' }],
   affirm: [{ t: 'Here is one for you:\n\n"{affirm}"\n\nTry saying it slowly, twice.', chips: [{ label: 'Another one', action: 'affirm' }, { label: 'Thanks', send: 'thanks' }] }],
@@ -1126,10 +1128,11 @@ function botSay(r, opts = {}) {
   history.push({ role: 'assistant', content: txt });
   const content = el('div', {}, el('div', { class: 'txt', text: txt }));
   if (r.extra) content.append(r.extra);
-  if (r.chips) content.append(chipRow(r.chips));
+  if (r.chips && memory.avoidBreath) r = { ...r, chips: r.chips.filter(c => !/breath/i.test((c.action || '') + ' ' + (c.send || '') + ' ' + c.label)) };
+  if (r.chips && r.chips.length) content.append(chipRow(r.chips));
   bubble('bot', content, opts.cls || '');
   memory.lastChips = r.chips || [];
-  memory.topic = r.situation || situationOf(memory.lastUser) || memory.topic || null;
+  memory.topic = r.noTopic ? null : r.situation || situationOf(memory.lastUser) || memory.topic || null;
   renderQuick();
   if (r.action) doAction(r.action, true);
 }
@@ -1238,6 +1241,18 @@ function startReframe() {
   memory.flow = { type: 'reframe', step: 0, data: {} };
   typingThen(() => botSay({ t: FLOW_STEPS[0].ask }));
 }
+// "what else can I do other than breathing?", "breathing ke alawa kuch aur", "not breathing again": offer the
+// other tools instead of starting the one they asked to move past, and stop suggesting breathing afterwards.
+const ALT_TIPS = [
+  "One thing to try: name 5 things you can see, 4 you can touch and 3 you can hear. It pulls your attention out of the spiral and back into the room.",
+  "Try a 5-minute worry dump: write down everything on your mind, without fixing anything. Once it's on paper, your brain stops rehearsing it.",
+  "Ask yourself: what's the most likely outcome here, not the worst one? Anxiety tends to skip straight to the worst case.",
+  "A 10-minute walk or a quick stretch can help too, because it uses up the stress energy your body has built up.",
+  "Message one person you trust, even just to say today is hard. Saying it out loud usually makes it lighter."];
+let altI = -1;
+const ALT_RX = /\b(other than|besides|apart from|except|instead of|something else|anything else|what else|other (ways?|things?|options?|techniques?|ideas?|exercises?|methods?)|alternatives?|ke ala?wa|ke siva|ke siwa|kuch aur|aur kya|dusra|dusri)\b/;
+const NOT_BREATH_RX = /\b(no|not|dont|don't|stop|without|enough|tired of|bored of|nahi|mat)\b[^.?!]{0,25}\b(breath\w*|saans)\b|\b(breath\w*|saans)\b[^.?!]{0,20}\b(nahi|not working|doesnt help|doesn't help|didnt help|didn't help|isnt helping|isn't helping|is not helping)\b/;
+const HINGLISH_WORDS = /\b(kya|kuch|aur|alawa|nahi|kar|karu|hai|mujhe|bata|yaar)\b/;
 function flowInput(text) {
   const f = memory.flow; const step = FLOW_STEPS[f.step];
   if (/^\s*(stop|cancel|exit|quit)\s*$/i.test(text)) { memory.flow = null; return typingThen(() => botSay({ t: "No problem, we can stop here. That took effort. What would you like to do now?", chips: [{ label: 'Just talk', send: 'I just want to talk' }, { label: 'Breathing exercise', action: 'breathe:box' }] })); }
@@ -1314,10 +1329,11 @@ function userSend(text, label) {
     const top = a.ranked[0];
     if (nm && !top) key = 'greeting';
     else if (/\b(just (want|wanna) to talk|keep talking|talk it through|listen)\b/.test(a.norm)) key = 'talk';
+    else if (ALT_RX.test(a.norm) || NOT_BREATH_RX.test(a.norm)) { key = /[a-z]/.test(text) && HINGLISH_WORDS.test(a.norm) ? 'othersHi' : 'others'; memory.avoidBreath = true; }
     else if (top) key = top.intent;
     else if (memory.lastIntent && R[memory.lastIntent] && a.sentiment.comparative < -0.05 && memory.turns > 1) key = 'fbNeg';
     else key = a.sentiment.comparative < -0.1 ? 'fbNeg' : a.sentiment.comparative > 0.15 ? 'fbPos' : 'fbNeu';
-    route = ['reframe', 'breathe', 'affirm', 'journal'].includes(key) ? 'cbt' : 'llm';
+    route = ['reframe', 'breathe', 'affirm', 'journal', 'others', 'othersHi'].includes(key) ? 'cbt' : 'llm';
   }
   a.route = route; a.key = key;
   renderInspector();
@@ -1561,7 +1577,7 @@ function saidBefore(text) {
   let both = 0; c.forEach(w => { if (told.has(w)) both++; });
   return both / c.size >= 0.75;
 }
-const freshChips = chips => (chips || []).filter(c => c.action || !saidBefore(c.send || c.label));
+const freshChips = chips => (chips || []).filter(c => !(memory.avoidBreath && /breath/i.test((c.action || '') + ' ' + (c.send || '') + ' ' + c.label)) && (c.action || !saidBefore(c.send || c.label)));
 function recentBotSentences(n = 3) {
   const out = new Set();
   history.filter(m => m.role === 'assistant').slice(-n).forEach(m => (m.content || '').split(/(?<=[.?!।])\s+/).forEach(x => x.trim() && out.add(sameNorm(x))));
@@ -1626,9 +1642,10 @@ async function localReply() {
     const rel = relevance(r, genUser === user ? user : user + ' ' + genUser, (prevUser + ' ' + prev).trim(), o.risk);
     let shown = rel.ok && typeof rel.text === 'string' ? rel.text : r;
     // drop sentences said in the last few replies when enough new ones remain
-    const ss = sentsOf(shown), fresh = ss.filter(x => !said.has(sameNorm(x)));
+    const stale = x => said.has(sameNorm(x)) || (memory.avoidBreath && /\b(breath|breathe|breathing|inhale|exhale)/i.test(x));
+    const ss = sentsOf(shown), fresh = ss.filter(x => !stale(x));
     if (fresh.length < ss.length && fresh.length >= 2 && words(fresh.join(' ')) >= 15 && fresh.some(x => !/\?$/.test(x))) shown = fresh.join(' ');
-    const repCount = sentsOf(shown).filter(x => said.has(sameNorm(x))).length;
+    const repCount = sentsOf(shown).filter(stale).length;
     const cand = { out: o, text: t, before: b, reply: shown, wrongLang: wl, rel, rep: repCount };
     // prefer a relevant reply; then one that does not repeat earlier replies; then the longest
     if (!best || (rel.ok && !best.rel.ok) || (rel.ok === best.rel.ok && (repCount < best.rep || (repCount === best.rep && words(shown) > words(best.reply))))) best = cand;
@@ -1642,6 +1659,11 @@ async function localReply() {
     reply = fill(respond(intent || out.intent).t); clarified = false; ruled = true;
   } else if (clarified) reply = clarifyFor(lang, intent || out.intent, user); // nothing relevant: ask instead of guessing
   memory.lastClarified = clarified;
+  // the person asked for something other than breathing: if dropping breathing sentences left the reply thin,
+  // add one of the other techniques (written by the authors), a different one each time
+  if (memory.avoidBreath && !clarified && out.risk !== 'high' && words(reply) < 30) {
+    altI = (altI + 1) % ALT_TIPS.length; reply += ' ' + ALT_TIPS[altI];
+  }
   const trace = { persona: memory.persona || 'therapist', age: memory.age || 'teen', classifier: cls && { ...cls, ms: clfMs }, gpt: { intent: out.modelIntent, risk: out.modelRisk, raw: out.reply, tokens: out.tokensOut, ms: out.ms, firstTokenMs: out.firstTokenMs }, checks: [] };
   const check = (name, ok, note) => trace.checks.push({ name, ok, note });
   if (out.risk === 'high') check('high risk → fixed safe message', false, 'generated text discarded');
