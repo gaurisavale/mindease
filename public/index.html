@@ -1012,7 +1012,7 @@ const R = {
     { t: "Try this: write everything down, then sort it into three boxes.\n\nMust do today\nCan do this week\nCan let go of\n\nPick the smallest item in the first box and start there. Small wins build momentum. What's in your 'must do today' box?" }
   ],
   sleep: [
-    { t: "Not being able to sleep is exhausting, and the frustration can keep you awake even longer. Tonight, try: screens off 30 minutes before bed, a cool dark room, and if you're awake for 20 minutes, get up and do something calm until you feel sleepy. Is it harder to fall asleep, or to stay asleep?", chips: [{ label: 'Falling asleep', send: 'it is hard to fall asleep, my mind races' }, { label: 'I wake up a lot', send: 'I keep waking up at night' }, { label: 'Sleep check', action: 'assess:insomnia' }] },
+    { t: "Not being able to sleep is exhausting, and the frustration can keep you awake even longer. Tonight, try: screens off 30 minutes before bed, a cool dark room, and if you're awake for 20 minutes, get up and do something calm until you feel sleepy. Is it harder to fall asleep, or to stay asleep?", chips: [{ label: 'Falling asleep', send: 'it takes me hours to fall asleep' }, { label: 'I wake up a lot', send: 'I keep waking up at night' }, { label: 'Sleep check', action: 'assess:insomnia' }] },
     { t: "When your mind races at night, try a \"worry dump\": write down everything on your mind before bed so your brain knows it's saved somewhere. The 4-7-8 breath can also help your body switch into rest mode. Want to try it now?", chips: [{ label: '4-7-8 breathing', action: 'breathe:478' }, { label: 'Open journal', action: 'journal' }] }
   ],
   sad: [
@@ -1042,8 +1042,11 @@ const R = {
   help: [
     { t: "I'm here for you{name}. Here's what I can do:\n\nListen whenever you want to talk\nGuide you through breathing and grounding\nHelp you challenge negative thoughts with CBT\nRun quick self-check assessments\n\nIf you're ever in danger or thinking about hurting yourself, I'll connect you with people who can help right away. What feels most useful right now?", chips: [{ label: 'Just listen', send: 'I just want to talk' }, { label: 'Breathing exercise', action: 'breathe:box' }, { label: 'Challenge a thought', action: 'reframe' }, { label: 'Take an assessment', action: 'assess' }] }
   ],
-  others: [{ noTopic: true, t: "Sure, breathing is just one tool. A few others that help in different ways:\n\n5-4-3-2-1 grounding: name 5 things you see, 4 you can touch, 3 you hear. It pulls your attention out of your head and into the room.\nWorry dump: write everything down for 5 minutes. Your brain stops rehearsing what is saved somewhere.\nChallenge the thought: ask \"what's the most likely outcome, not the worst one?\"\nMove for 10 minutes: a short walk or stretch burns off the stress energy.\nText someone you trust: even a small chat makes things feel lighter.\n\nWhich one do you want to try?", chips: [{ label: 'Try grounding', send: 'grounding exercise' }, { label: 'Worry dump', action: 'journal' }, { label: 'Challenge a thought', action: 'reframe' }, { label: 'Just talk', send: 'I just want to talk' }] }],
-  othersHi: [{ noTopic: true, t: "Bilkul, breathing sirf ek tareeka hai. Kuch aur cheezein jo help karti hain:\n\n5-4-3-2-1 grounding: 5 cheezein jo dikh rahi hain, 4 jo chhoo sakte ho, 3 jo sun sakte ho. Dhyaan dimaag se nikal ke kamre mein aata hai.\nWorry dump: 5 minute sab kuch likh do. Jo likh diya, dimaag use baar baar nahi dohrata.\nSoch ko challenge karo: \"sabse buri nahi, sabse zyada possible baat kya hai?\"\n10 minute chalo ya stretch karo: stress ki energy nikal jaati hai.\nKisi bharose wale ko message karo: chhoti si baat bhi halka kar deti hai.\n\nKaunsa try karna chahoge?", chips: [{ label: 'Grounding', send: 'grounding exercise' }, { label: 'Worry dump', action: 'journal' }, { label: 'Soch ko challenge karo', action: 'reframe' }, { label: 'Bas baat karni hai', send: 'I just want to talk' }] }],
+  dump: [{ t: "Let's do a 5-minute worry dump. Write everything that's on your mind, here or on paper: big, small, silly, all of it. Don't fix anything, just get it out. When you're done, circle the one thing you can actually do something about today.\n\nYou can type it here if you like. What's first on the list?", chips: [{ label: 'Save in my journal', action: 'journal' }, { label: 'Challenge one thought', action: 'reframe' }] }],
+  move: [{ t: "Your body is holding the stress, so let it move it out. Pick one:\n\nWalk for 10 minutes, even just around your room or corridor\nRoll your shoulders and stretch your neck slowly, 5 times each\nShake out your hands and arms for 30 seconds\nSplash some water on your face and drink a glass of water\n\nMovement uses up the stress energy, so the mind usually settles a little after. Which one can you do right now?", chips: [{ label: 'Done, a bit better', send: 'I feel a bit calmer' }, { label: 'Try grounding', action: 'ground' }] }],
+  reachout: [{ t: "Reaching out is a strength, not a burden. If it feels hard to start, you could send something simple like:\n\n\"Hey, today's been rough. Can we talk for a bit?\"\n\nPick one person who usually makes you feel a little safer: a friend, a sibling, a cousin. Who comes to mind?", chips: [{ label: 'I have no one', send: 'no one understands me' }, { label: 'I just want to talk here', send: 'I just want to talk' }] }],
+  others: [{ noTopic: true, t: "Sure, breathing is just one tool. A few others that help in different ways:\n\n5-4-3-2-1 grounding: name 5 things you see, 4 you can touch, 3 you hear. It pulls your attention out of your head and into the room.\nWorry dump: write everything down for 5 minutes. Your brain stops rehearsing what is saved somewhere.\nChallenge the thought: ask \"what's the most likely outcome, not the worst one?\"\nMove for 10 minutes: a short walk or stretch burns off the stress energy.\nText someone you trust: even a small chat makes things feel lighter.\n\nWhich one do you want to try?", chips: [{ label: 'Try grounding', action: 'ground' }, { label: 'Worry dump', action: 'dump' }, { label: 'Challenge a thought', action: 'reframe' }, { label: 'Move a little', action: 'move' }] }],
+  othersHi: [{ noTopic: true, t: "Bilkul, breathing sirf ek tareeka hai. Kuch aur cheezein jo help karti hain:\n\n5-4-3-2-1 grounding: 5 cheezein jo dikh rahi hain, 4 jo chhoo sakte ho, 3 jo sun sakte ho. Dhyaan dimaag se nikal ke kamre mein aata hai.\nWorry dump: 5 minute sab kuch likh do. Jo likh diya, dimaag use baar baar nahi dohrata.\nSoch ko challenge karo: \"sabse buri nahi, sabse zyada possible baat kya hai?\"\n10 minute chalo ya stretch karo: stress ki energy nikal jaati hai.\nKisi bharose wale ko message karo: chhoti si baat bhi halka kar deti hai.\n\nKaunsa try karna chahoge?", chips: [{ label: 'Grounding', action: 'ground' }, { label: 'Worry dump', action: 'dump' }, { label: 'Soch ko challenge karo', action: 'reframe' }, { label: 'Thoda move karo', action: 'move' }] }],
   talk: [{ t: "Of course. I'm listening, take all the time you need. What's been on your mind?" }],
   breathe: [{ t: "Let's do it together. Follow the circle: breathe in as it grows, out as it shrinks. Press Done whenever you're ready.", action: 'breathe' }],
   affirm: [{ t: 'Here is one for you:\n\n"{affirm}"\n\nTry saying it slowly, twice.', chips: [{ label: 'Another one', action: 'affirm' }, { label: 'Thanks', send: 'thanks' }] }],
@@ -1087,7 +1090,7 @@ function quickChips(typed) {
   const sit = typed ? situationOf(typed) : (memory.topic || null);
   if (!sit) return null;
   const shown = new Set(typed ? [] : (memory.lastChips || []).map(c => c.label));
-  const tools = [{ label: 'Breathing break', action: 'breathe:box' }, { label: 'Challenge a thought', action: 'reframe' }, { label: 'Write it down', action: 'journal' }];
+  const tools = otherTools(4);
   const pool = [...followUps(sit, R.situation_tags[sit]), ...(CHIPS_FOR[R.situation_tags[sit]] || []).filter(c => c.action), ...tools];
   const seen = new Set(), out = [];
   for (const c of freshChips(pool)) if (!shown.has(c.label) && !seen.has(c.label)) { seen.add(c.label); out.push(c); }
@@ -1128,7 +1131,8 @@ function botSay(r, opts = {}) {
   history.push({ role: 'assistant', content: txt });
   const content = el('div', {}, el('div', { class: 'txt', text: txt }));
   if (r.extra) content.append(r.extra);
-  if (r.chips && memory.avoidBreath) r = { ...r, chips: r.chips.filter(c => !/breath/i.test((c.action || '') + ' ' + (c.send || '') + ' ' + c.label)) };
+  if (r.chips) r = { ...r, chips: varyTools(r.chips) };
+  if (BREATH_RX.test(r.t || '') || (r.chips || []).some(isBreathChip)) memory.breathOffered = (memory.breathOffered || 0) + 1;
   if (r.chips && r.chips.length) content.append(chipRow(r.chips));
   bubble('bot', content, opts.cls || '');
   memory.lastChips = r.chips || [];
@@ -1148,6 +1152,10 @@ function doAction(a, silent) {
   else if (k === 'affirm') { if (!silent) userEcho('Give me an affirmation'); typingThen(() => botSay(respond('affirm'))); }
   else if (k === 'journal') { location.hash = 'tools'; setTimeout(() => $('#jText').focus(), 300); }
   else if (k === 'reframe') { if (!silent) userEcho('Help me challenge a thought'); startReframe(); }
+  else if (k === 'ground') { if (!silent) userEcho('Try grounding'); typingThen(() => botSay(respond('grounding'))); }
+  else if (k === 'dump') { if (!silent) userEcho('Worry dump'); typingThen(() => botSay(respond('dump'))); }
+  else if (k === 'move') { if (!silent) userEcho('Something to do with my body'); typingThen(() => botSay(respond('move'))); }
+  else if (k === 'reachout') { if (!silent) userEcho('Help me reach out to someone'); typingThen(() => botSay(respond('reachout'))); }
   else if (k === 'assess') { location.hash = 'assess'; if (arg) setTimeout(() => startAssessment(arg), 0); }
 }
 function userEcho(label) { bubble('user', label); }
@@ -1243,6 +1251,75 @@ function startReframe() {
 }
 // "what else can I do other than breathing?", "breathing ke alawa kuch aur", "not breathing again": offer the
 // other tools instead of starting the one they asked to move past, and stop suggesting breathing afterwards.
+// Short tips and questions written by the authors, by topic. When repetition filtering leaves a reply thin,
+// one unused tip and one unused question are added, so replies keep their length without repeating.
+const TOPIC_TIPS = {
+  sleep: ["If you've been awake for about 20 minutes, get up and do something calm in dim light, then go back when you feel sleepy.",
+    "Keep the same wake-up time every day, even after a bad night; it resets your body clock faster than sleeping in.",
+    "Give your mind a 'worry slot' in the evening: 10 minutes to write worries down, so bedtime isn't when they all show up.",
+    "Try a slow body scan in bed: relax your toes, then feet, then calves, moving up one part at a time.",
+    "Avoid caffeine after about 3 pm; it stays in your system much longer than it feels like it does."],
+  anxiety: ["Name the worry in one sentence, then ask: what's the most likely outcome, not the worst one?",
+    "Try 5-4-3-2-1: five things you can see, four you can touch, three you can hear.",
+    "Set a 10-minute worry time later today; when the worry shows up before then, tell it to wait for its slot.",
+    "Hold something cold or textured and describe it in detail; it pulls your attention back to the present."],
+  stress: ["Write down everything on your plate, then mark the one thing that truly has to happen today.",
+    "Break the biggest task into a first step so small it feels almost silly, then do only that.",
+    "Work in 25-minute blocks with 5-minute breaks; short sprints feel more doable than a whole evening.",
+    "Tell someone what's on your plate; saying it out loud often shows what can wait."],
+  academic: ["Start with the topic you find easiest for 25 minutes; momentum makes the harder ones less scary.",
+    "Turn the syllabus into a checklist and tick off small parts; seeing progress calms the panic.",
+    "Test yourself instead of rereading; recalling from memory sticks far better.",
+    "Keep sleep in the plan; your brain stores what you studied overnight."],
+  sad: ["Pick one small thing that used to feel okay, like a short walk or a favourite song, and do just that today.",
+    "Get some daylight for ten minutes; light and a little movement can lift the fog slightly.",
+    "Write down one thing, however small, that went okay today.",
+    "Send a short message to someone you like, even just 'hey'; connection helps even when you don't feel like it."],
+  lonely: ["Reply to one person or join one small conversation today; small contact adds up.",
+    "Try one regular thing with people, like a club, a class group or a weekly call, so contact doesn't depend on luck.",
+    "Write down two people you could message this week, even ones you've drifted from."],
+  anger: ["Step away for ten minutes before you reply; anger peaks fast and fades if you let it.",
+    "Write what you want to say, don't send it, and read it again in an hour.",
+    "Notice what's under the anger: hurt, tiredness or feeling unheard. Naming it takes some of the heat out."],
+  relationship: ["Use an 'I' sentence when you talk: 'I felt hurt when...' instead of 'You always...'.",
+    "Pick a calm moment to talk, not right after a fight.",
+    "Write down what you actually want from the other person; it makes the conversation clearer."],
+  selfesteem: ["Write one thing you did well today, however small.",
+    "Ask what you'd say to a friend who felt this way, then say it to yourself.",
+    "Notice when you compare yourself to someone's highlights; you're comparing your inside to their outside."],
+  general: ["Write down what's on your mind for five minutes, without fixing anything.",
+    "Take a ten-minute walk, even just around your room or corridor.",
+    "Message one person you trust, even just to say today is hard."]
+};
+const TOPIC_QS = {
+  sleep: ["Is it harder to fall asleep, or to stay asleep?", "What usually goes through your mind when you're lying awake?", "How has your sleep been over the last week?"],
+  anxiety: ["What's the worry that keeps coming back?", "Where do you feel it most in your body?", "When did it start today?"],
+  stress: ["What's taking up the most space right now?", "What's one thing that can wait?", "How long has it felt like this?"],
+  academic: ["Which subject is worrying you most?", "When is the exam?", "What have you managed to cover so far?"],
+  sad: ["Has something happened, or has it been building up?", "What has the last few days been like?", "Is there anyone you've been able to talk to?"],
+  lonely: ["Is there anyone you used to feel close to?", "When do you feel it most?", "What would feel like real connection for you?"],
+  anger: ["What happened?", "What did you wish they understood?", "What's underneath the anger, do you think?"],
+  relationship: ["What happened between you two?", "What would you want them to understand?", "How are you feeling about it now?"],
+  selfesteem: ["Where do you think that voice comes from?", "What would you say to a friend who felt this way?", "When did you start feeling this way about yourself?"],
+  general: ["What's been on your mind the most?", "How are you feeling right now?", "What would help most today?", "Which of these feels doable for you?", "What do you think would make tonight a little easier?", "Is there anything else going on alongside this?"]
+};
+const OPENERS = ["I hear you, and it makes sense that this is still on your mind.", "Thanks for staying with this; let's keep going.",
+  "That sounds really draining.", "Okay, let's look at it from another side.", "You're not wrong to keep coming back to this."];
+// a line counts as already said if most of its content words were in one sentence of this chat or the reply
+function similarSaid(t, said, extra = '') {
+  const c = contentWords(t); if (!c.size) return false;
+  for (const x of [...said, ...(extra ? extra.split(/(?<=[.?!।])\s+/) : [])]) { const d = contentWords(x); let n = 0; c.forEach(w => { if (d.has(w)) n++; }); if (n / c.size >= 0.4) return true; }
+  return false;
+}
+function freshFrom(list, said, extra = '') {
+  memory.usedLines = memory.usedLines || new Set();
+  const x = (list || []).find(t => !memory.usedLines.has(t) && !said.has(sameNorm(t)) && !similarSaid(t, said, extra));
+  if (x) memory.usedLines.add(x);
+  return x;
+}
+const ALT_SLEEP = ["Try a short worry dump before bed: write down what's on your mind so your brain knows it's saved somewhere.",
+  "If you can't sleep after about 20 minutes, get up and do something calm in dim light, then go back when you feel sleepy. It teaches your brain that bed is for sleep.",
+  "Keep the phone away for the last 30 minutes before bed; the light and the scrolling both keep your brain switched on."];
 const ALT_TIPS = [
   "One thing to try: name 5 things you can see, 4 you can touch and 3 you can hear. It pulls your attention out of the spiral and back into the room.",
   "Try a 5-minute worry dump: write down everything on your mind, without fixing anything. Once it's on paper, your brain stops rehearsing it.",
@@ -1250,6 +1327,26 @@ const ALT_TIPS = [
   "A 10-minute walk or a quick stretch can help too, because it uses up the stress energy your body has built up.",
   "Message one person you trust, even just to say today is hard. Saying it out loud usually makes it lighter."];
 let altI = -1;
+// Breathing is one tool among several: after it has been offered once in a chat, other techniques come first
+const TOOL_CHIPS = [{ label: 'Try grounding', action: 'ground' }, { label: 'Worry dump', action: 'dump' }, { label: 'Challenge a thought', action: 'reframe' },
+  { label: 'Move a little', action: 'move' }, { label: 'Reach out to someone', action: 'reachout' }, { label: 'An affirmation', action: 'affirm' }];
+const BREATH_RX = /breath|breathe|inhale|exhale|4-7-8/i;
+const isBreathChip = c => BREATH_RX.test((c.action || '') + ' ' + (c.send || '') + ' ' + c.label);
+const limitBreath = () => memory.avoidBreath || (memory.breathOffered || 0) >= 1;
+let toolI = -1;
+function otherTools(n, skip = []) {
+  const out = [];
+  for (let k = 0; k < TOOL_CHIPS.length && out.length < n; k++) {
+    toolI = (toolI + 1) % TOOL_CHIPS.length; const c = TOOL_CHIPS[toolI];
+    if (!skip.some(x => x.label === c.label || (x.action && x.action === c.action))) out.push(c);
+  }
+  return out;
+}
+function varyTools(chips) {
+  if (!chips || !limitBreath()) return chips;
+  const keep = chips.filter(c => !isBreathChip(c)), n = chips.length - keep.length;
+  return n ? [...keep, ...otherTools(n, keep)] : chips;
+}
 const ALT_RX = /\b(other than|besides|apart from|except|instead of|something else|anything else|what else|other (ways?|things?|options?|techniques?|ideas?|exercises?|methods?)|alternatives?|ke ala?wa|ke siva|ke siwa|kuch aur|aur kya|dusra|dusri)\b/;
 const NOT_BREATH_RX = /\b(no|not|dont|don't|stop|without|enough|tired of|bored of|nahi|mat)\b[^.?!]{0,25}\b(breath\w*|saans)\b|\b(breath\w*|saans)\b[^.?!]{0,20}\b(nahi|not working|doesnt help|doesn't help|didnt help|didn't help|isnt helping|isn't helping|is not helping)\b/;
 const HINGLISH_WORDS = /\b(kya|kuch|aur|alawa|nahi|kar|karu|hai|mujhe|bata|yaar)\b/;
@@ -1571,14 +1668,21 @@ const REP_STOP = new Set('i me my we our you your they them their he she it is a
 const contentWords = t => new Set(sameNorm(t).split(' ').filter(w => w && !REP_STOP.has(w)));
 function saidBefore(text) {
   const c = contentWords(text); if (!c.size) return false;
-  const mine = history.filter(m => m.role === 'user').slice(-3).map(m => m.content);
+  const mine = history.filter(m => m.role === 'user').map(m => m.content);
   if (mine.some(m => sameNorm(m) === sameNorm(text))) return true;
   const told = new Set(); mine.forEach(m => contentWords(m).forEach(w => told.add(w)));   // what the last few messages already said
   let both = 0; c.forEach(w => { if (told.has(w)) both++; });
   return both / c.size >= 0.75;
 }
-const freshChips = chips => (chips || []).filter(c => !(memory.avoidBreath && /breath/i.test((c.action || '') + ' ' + (c.send || '') + ' ' + c.label)) && (c.action || !saidBefore(c.send || c.label)));
-function recentBotSentences(n = 3) {
+const freshChips = chips => varyTools((chips || []).filter(c => !(memory.avoidBreath && isBreathChip(c)) && (c.action || !saidBefore(c.send || c.label))));
+function topUpChips(chips, situation, intent, n = 3) {
+  const out = [...chips], has = c => out.some(x => x.label === c.label || (x.send && x.send === c.send));
+  const R = gptConfig?.relevance;
+  const related = R ? Object.keys(R.follow_ups).filter(o => o !== situation && R.situation_tags[o] === intent).flatMap(o => followUps(o, intent)) : [];
+  for (const c of freshChips([...related, ...(CHIPS_FOR[intent] || []), ...otherTools(4)])) { if (out.length >= n) break; if (!has(c)) out.push(c); }
+  return out;
+}
+function recentBotSentences(n = 20) {
   const out = new Set();
   history.filter(m => m.role === 'assistant').slice(-n).forEach(m => (m.content || '').split(/(?<=[.?!।])\s+/).forEach(x => x.trim() && out.add(sameNorm(x))));
   return out;
@@ -1642,9 +1746,9 @@ async function localReply() {
     const rel = relevance(r, genUser === user ? user : user + ' ' + genUser, (prevUser + ' ' + prev).trim(), o.risk);
     let shown = rel.ok && typeof rel.text === 'string' ? rel.text : r;
     // drop sentences said in the last few replies when enough new ones remain
-    const stale = x => said.has(sameNorm(x)) || (memory.avoidBreath && /\b(breath|breathe|breathing|inhale|exhale)/i.test(x));
+    const stale = x => said.has(sameNorm(x)) || (limitBreath() && BREATH_RX.test(x));
     const ss = sentsOf(shown), fresh = ss.filter(x => !stale(x));
-    if (fresh.length < ss.length && fresh.length >= 2 && words(fresh.join(' ')) >= 15 && fresh.some(x => !/\?$/.test(x))) shown = fresh.join(' ');
+    if (fresh.length < ss.length && fresh.some(x => !/\?$/.test(x))) shown = fresh.join(' ');
     const repCount = sentsOf(shown).filter(stale).length;
     const cand = { out: o, text: t, before: b, reply: shown, wrongLang: wl, rel, rep: repCount };
     // prefer a relevant reply; then one that does not repeat earlier replies; then the longest
@@ -1661,8 +1765,22 @@ async function localReply() {
   memory.lastClarified = clarified;
   // the person asked for something other than breathing: if dropping breathing sentences left the reply thin,
   // add one of the other techniques (written by the authors), a different one each time
-  if (memory.avoidBreath && !clarified && out.risk !== 'high' && words(reply) < 30) {
-    altI = (altI + 1) % ALT_TIPS.length; reply += ' ' + ALT_TIPS[altI];
+  const droppedBreath = limitBreath() && BREATH_RX.test(best.before || '') && !BREATH_RX.test(reply);
+  if (limitBreath() && !clarified && out.risk !== 'high' && (words(reply) < 30 || droppedBreath)) {
+    const tip = freshFrom((intent || out.intent) === 'sleep' ? ALT_SLEEP : ALT_TIPS, recentBotSentences(), reply);
+    if (tip) reply += ' ' + tip;
+  }
+  if (!clarified && out.risk !== 'high' && lang === 'en' && !ruled) {
+    // nothing said in this chat is said again: drop repeated sentences (and breathing, once offered), then
+    // add an unused tip and question for the topic, so the reply stays full without repeating
+    const stale = x => said.has(sameNorm(x)) || (limitBreath() && BREATH_RX.test(x));
+    let ss = sentsOf(reply).filter(x => !stale(x));
+    const topic = TOPIC_TIPS[intent || out.intent] ? (intent || out.intent) : 'general';
+    if (!ss.some(x => !/\?$/.test(x))) { const o = freshFrom(OPENERS, said); if (o) ss.unshift(o); }
+    const qs = ss.filter(x => /\?$/.test(x)), body = ss.filter(x => !/\?$/.test(x));
+    for (let k = 0; k < 2 && words([...body, ...qs].join(' ')) < 35; k++) { const tip = freshFrom(TOPIC_TIPS[topic], said, body.join(' ')) || freshFrom(TOPIC_TIPS.general, said, body.join(' ')); if (!tip) break; body.push(tip); }
+    if (!qs.length) { const q = freshFrom(TOPIC_QS[topic] || TOPIC_QS.general, said) || freshFrom(TOPIC_QS.general, said); if (q) qs.push(q); }
+    reply = [...body, ...qs.slice(-1)].join(' ');
   }
   const trace = { persona: memory.persona || 'therapist', age: memory.age || 'teen', classifier: cls && { ...cls, ms: clfMs }, gpt: { intent: out.modelIntent, risk: out.modelRisk, raw: out.reply, tokens: out.tokensOut, ms: out.ms, firstTokenMs: out.firstTokenMs }, checks: [] };
   const check = (name, ok, note) => trace.checks.push({ name, ok, note });
@@ -1691,7 +1809,7 @@ async function localReply() {
   return {
     type: risk === 'high' ? 'crisis-soft' : 'reply', reply, intent: intent || out.intent, risk_level: risk,
     situation: clarified ? null : rel.situation,
-    suggestions: freshChips(clarified ? (CHIPS_FOR[intent || out.intent] || []) : followUps(rel.situation, out.intent)), helplines: flagged ? helplinesFor() : undefined,
+    suggestions: topUpChips(freshChips(clarified ? (CHIPS_FOR[intent || out.intent] || []) : followUps(rel.situation, out.intent)), rel.situation, intent || out.intent), helplines: flagged ? helplinesFor() : undefined,
     helpline_style: risk === 'high' ? 'full' : risk === 'elevated' ? 'compact' : undefined,
     source: 'llm', model: `MindEase-GPT ${(gpt.config.params / 1e6).toFixed(1)}M${clf ? ' + TF-IDF classifier' : ''} (in browser)`, latency_ms: Math.round(trace.ms),
     usage: { input: out.tokensIn, output: out.tokensOut }, trace
