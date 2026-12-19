@@ -1093,7 +1093,8 @@ function quickChips(typed) {
   const tools = otherTools(4);
   const pool = [...followUps(sit, R.situation_tags[sit]), ...(CHIPS_FOR[R.situation_tags[sit]] || []).filter(c => c.action), ...tools];
   const seen = new Set(), out = [];
-  for (const c of freshChips(pool)) if (!shown.has(c.label) && !seen.has(c.label)) { seen.add(c.label); out.push(c); }
+  const shownActs = new Set(typed ? [] : (memory.lastChips || []).filter(c => c.action).map(c => c.action));
+  for (const c of freshChips(pool)) { const k = c.action || c.label; if (!shown.has(c.label) && !shownActs.has(c.action) && !seen.has(k)) { seen.add(k); out.push(c); } }
   return out.length ? out.slice(0, 4) : null;
 }
 function renderQuick(typed = '') {
@@ -1136,6 +1137,9 @@ function botSay(r, opts = {}) {
   if (r.chips && r.chips.length) content.append(chipRow(r.chips));
   bubble('bot', content, opts.cls || '');
   memory.lastChips = r.chips || [];
+  memory.chipOffers = memory.chipOffers || {};
+  (r.chips || []).forEach(c => { memory.chipOffers[c.label] = (memory.chipOffers[c.label] || 0) + 1; });
+  memory.recentChips = [...(memory.recentChips || []), (r.chips || []).map(c => c.label)].slice(-2);
   memory.topic = r.noTopic ? null : r.situation || situationOf(memory.lastUser) || memory.topic || null;
   renderQuick();
   if (r.action) doAction(r.action, true);
@@ -1156,6 +1160,8 @@ function doAction(a, silent) {
   else if (k === 'dump') { if (!silent) userEcho('Worry dump'); typingThen(() => botSay(respond('dump'))); }
   else if (k === 'move') { if (!silent) userEcho('Something to do with my body'); typingThen(() => botSay(respond('move'))); }
   else if (k === 'reachout') { if (!silent) userEcho('Help me reach out to someone'); typingThen(() => botSay(respond('reachout'))); }
+  else if (k === 'listen') startListening(silent);
+  else if (k === 'nextstep') oneNextStep(silent);
   else if (k === 'assess') { location.hash = 'assess'; if (arg) setTimeout(() => startAssessment(arg), 0); }
 }
 function userEcho(label) { bubble('user', label); }
@@ -1675,12 +1681,81 @@ function saidBefore(text) {
   return both / c.size >= 0.75;
 }
 const freshChips = chips => varyTools((chips || []).filter(c => !(memory.avoidBreath && isBreathChip(c)) && (c.action || !saidBefore(c.send || c.label))));
+// Three chips under every reply. Candidates: the reply's own situation first, then related situations with
+// the same intent, the topic's tools and other techniques. Chips shown in the last two replies go to the back,
+// and among the rest the ones offered least often come first, so the options keep changing.
+// A fourth, lower-priority chip about how to talk rather than what about: "just listen" (switches this chat to the
+// listener style) or "one next step" (one small action for the topic). Never instead of the three topic chips,
+// never after a clarifying question or a risk flag, and the two take turns so neither shows under every reply.
+const MOVE_CHIPS = {
+  listen: { en: 'Can you just listen?', hi: 'Bas sun lo na', dev: 'बस मेरी बात सुन लो', mr: 'फक्त ऐकून घे ना' },
+  nextstep: { en: 'Help me with one next step', hi: 'Ek chhota next step batao', dev: 'एक छोटा अगला कदम बताओ', mr: 'एक छोटं पुढचं पाऊल सांग' }
+};
+function withMoveChip(chips, { lang: l = 'en', clarified, flagged, intent } = {}) {
+  if (clarified || flagged || memory.crisisShown || ['greeting', 'thanks', 'bye', 'positive', 'help'].includes(intent)) return chips;
+  memory.lastIntent = intent || memory.lastIntent;
+  const hasListen = chips.some(c => /\blisten|\bsun lo\b|सुन|ऐक/i.test(c.label));   // "I just need someone to listen" already offers it
+  const options = ['listen', 'nextstep'].filter(k => !(k === 'listen' && (memory.persona === 'listener' || hasListen)));
+  const k = options.find(x => x !== memory.lastMove) || options[0];
+  if (!k) return chips;
+  memory.lastMove = k;
+  return [...chips, { label: MOVE_CHIPS[k][l] || MOVE_CHIPS[k].en, action: k, move: true }];
+}
+const LISTEN_REPLY = {
+  en: "Of course. I'll just listen, no advice unless you ask for it. Tell me as much or as little as you want, in whatever order it comes out.",
+  hi: "Bilkul. Main bas sununga, jab tak tum na kaho koi advice nahi. Jitna chaho, jaise chaho, batao.",
+  dev: "बिल्कुल। मैं बस सुनूँगा, जब तक तुम न कहो कोई सलाह नहीं। जितना चाहो, जैसे चाहो, बताओ।",
+  mr: "नक्कीच. मी फक्त ऐकेन, तू सांगितल्याशिवाय कोणताही सल्ला नाही. जेवढं हवं तेवढं, जसं सुचेल तसं सांग."
+};
+const NEXT_STEP = {
+  en: ["Let's keep it small. One thing to try today:", "Is that doable today, or is something getting in the way?"],
+  hi: ["Chalo chhota rakhte hain. Agle ek ghante ke liye ek step: jo sabse zyada pareshan kar raha hai, use ek line mein likho, aur uska sabse chhota hissa chuno jo 10 minute mein ho sake.", "Kya yeh aaj ho sakta hai, ya kuch beech mein aa raha hai?"],
+  dev: ["चलो छोटा रखते हैं। अगले एक घंटे के लिए एक कदम: जो सबसे ज़्यादा परेशान कर रहा है, उसे एक लाइन में लिखो, और उसका सबसे छोटा हिस्सा चुनो जो 10 मिनट में हो सके।", "क्या यह आज हो सकता है, या कुछ बीच में आ रहा है?"],
+  mr: ["चल, छोटं ठेवूया. पुढच्या एका तासासाठी एक पाऊल: जे सगळ्यात जास्त त्रास देतंय ते एका ओळीत लिही, आणि त्याचा 10 मिनिटांत होईल असा सगळ्यात छोटा भाग निवड.", "हे आज जमेल का, की काही आड येतंय?"]
+};
+function moveLang() {
+  const last = history.filter(m => m.role === 'user').slice(-1)[0]?.content || '';
+  return memory.lang || (last ? detectLang(last) : (lang === 'hi' ? 'hi' : lang));
+}
+function startListening(silent) {
+  const l = moveLang();
+  if (!silent) userEcho(MOVE_CHIPS.listen[l] || MOVE_CHIPS.listen.en);
+  history.push({ role: 'user', content: MOVE_CHIPS.listen.en });
+  memory.persona = 'listener';
+  const p = PERSONAS.find(x => x.id === 'listener');
+  if (p && $('#personaName')) $('#personaName').textContent = `${p.short} · ${AGE_LABEL[memory.age]}`;
+  typingThen(() => botSay({ t: LISTEN_REPLY[l] || LISTEN_REPLY.en, raw: true, noTopic: true }));
+}
+function oneNextStep(silent) {
+  const l = moveLang();
+  if (!silent) userEcho(MOVE_CHIPS.nextstep[l] || MOVE_CHIPS.nextstep.en);
+  history.push({ role: 'user', content: MOVE_CHIPS.nextstep.en });
+  let t;
+  if (l === 'en') {
+    const tips = TOPIC_TIPS[memory.lastIntent] || TOPIC_TIPS.general;
+    const tip = freshFrom(tips, recentBotSentences()) || freshFrom(TOPIC_TIPS.general, recentBotSentences()) || tips[0];
+    t = `${NEXT_STEP.en[0]} ${tip}\n\n${NEXT_STEP.en[1]}`;
+  } else t = (NEXT_STEP[l] || NEXT_STEP.hi).join('\n\n');
+  const chips = l === 'en' ? [{ label: "That's doable", send: "okay i'll try that today" }, { label: 'Something is in the way', send: "i want to but something keeps getting in the way" }]
+    : [{ label: l === 'hi' ? 'Haan, try karunga' : l === 'mr' ? 'हो, करून बघतो' : 'हाँ, कोशिश करूँगा', send: l === 'hi' ? 'theek hai aaj try karunga' : l === 'mr' ? 'ठीक आहे आज करून बघतो' : 'ठीक है आज कोशिश करूँगा' }];
+  typingThen(() => botSay({ t, raw: true, chips, noTopic: false }));
+}
 function topUpChips(chips, situation, intent, n = 3) {
-  const out = [...chips], has = c => out.some(x => x.label === c.label || (x.send && x.send === c.send));
   const R = gptConfig?.relevance;
-  const related = R ? Object.keys(R.follow_ups).filter(o => o !== situation && R.situation_tags[o] === intent).flatMap(o => followUps(o, intent)) : [];
-  for (const c of freshChips([...related, ...(CHIPS_FOR[intent] || []), ...otherTools(4)])) { if (out.length >= n) break; if (!has(c)) out.push(c); }
-  return out;
+  const skip = R ? [...R.risk_situations, 'vague_people', 'vague_study', 'vague_work', 'parenting'] : [];
+  // related situations only when the conversation gives a sign of them ("parents" -> family pressure, not break-ups)
+  const said = relNorm(history.filter(m => m.role === 'user').map(m => m.content).join(' . '));
+  relCompile();
+  const related = R ? Object.keys(R.follow_ups).filter(o => o !== situation && R.situation_tags[o] === intent && !skip.includes(o) && (R.general.includes(o) || (relRx[o] && relRx[o].test(said)))).flatMap(o => followUps(o, intent)) : [];
+  const pool = [], seen = new Set();
+  const WHO = ['a friend', 'family', 'a partner'];   // "who is it with?" answers belong to clarifying questions only
+  for (const c of freshChips([...chips, ...related, ...(CHIPS_FOR[intent] || []).filter(c => !WHO.includes(c.label.toLowerCase())), ...otherTools(6)])) {
+    const k = c.label.toLowerCase(); if (!seen.has(k)) { seen.add(k); pool.push(c); }
+  }
+  const offered = memory.chipOffers || {}, recent = new Set((memory.recentChips || []).flat());
+  const rank = c => (recent.has(c.label) ? 100 : 0) + (offered[c.label] || 0);
+  const own = new Set(chips.map(c => c.label));
+  return pool.map((c, i) => ({ c, i, r: rank(c) - (own.has(c.label) ? 0.5 : 0) })).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, n).map(x => x.c);
 }
 function recentBotSentences(n = 20) {
   const out = new Set();
@@ -1809,7 +1884,7 @@ async function localReply() {
   return {
     type: risk === 'high' ? 'crisis-soft' : 'reply', reply, intent: intent || out.intent, risk_level: risk,
     situation: clarified ? null : rel.situation,
-    suggestions: topUpChips(freshChips(clarified ? (CHIPS_FOR[intent || out.intent] || []) : followUps(rel.situation, out.intent)), rel.situation, intent || out.intent), helplines: flagged ? helplinesFor() : undefined,
+    suggestions: withMoveChip(topUpChips(freshChips(clarified ? (CHIPS_FOR[intent || out.intent] || []) : followUps(rel.situation, out.intent)), rel.situation, intent || out.intent), { lang, clarified, flagged, intent: intent || out.intent }), helplines: flagged ? helplinesFor() : undefined,
     helpline_style: risk === 'high' ? 'full' : risk === 'elevated' ? 'compact' : undefined,
     source: 'llm', model: `MindEase-GPT ${(gpt.config.params / 1e6).toFixed(1)}M${clf ? ' + TF-IDF classifier' : ''} (in browser)`, latency_ms: Math.round(trace.ms),
     usage: { input: out.tokensIn, output: out.tokensOut }, trace
