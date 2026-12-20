@@ -1259,6 +1259,7 @@ function startReframe() {
 // other tools instead of starting the one they asked to move past, and stop suggesting breathing afterwards.
 // Short tips and questions written by the authors, by topic. When repetition filtering leaves a reply thin,
 // one unused tip and one unused question are added, so replies keep their length without repeating.
+const NO_ADVICE_RX = /no advice|not (looking for|asking for) advice|don'?t (fix|give me advice|solve)|just (listen|need to vent|want to vent|vent|rant)|need to (vent|rant)|hear me out|advice nahi|bas sun|sun lo|सलाह नहीं|बस सुन|सल्ला नको|फक्त ऐक/i;
 const TOPIC_TIPS = {
   sleep: ["If you've been awake for about 20 minutes, get up and do something calm in dim light, then go back when you feel sleepy.",
     "Keep the same wake-up time every day, even after a bad night; it resets your body clock faster than sleeping in.",
@@ -1640,7 +1641,16 @@ function vetted(sentence, extraName) {
 // ---- reply language: the language of the message (or the one the person asked for) -------------------
 const HINGLISH = /\b(hai|hain|nahi|nahin|mujhe|mujhko|mera|meri|mere|kya|kyu|kyun|bahut|bohot|yaar|raha|rahi|rahe|kar|karna|karu|karun|karte|karti|ho|hoon|hu|tha|thi|aaj|kal|aajkal|sab|kuch|koi|lagta|lagti|lag|ghar|dil|dimaag|neend|padhai|bhi|aur|toh|ki|ke|ka|se|ko|mein|nhi|accha|acha|achha|thoda|zyada|ek|dost|baat|gaya|gayi|gaye|aata|aati|rona|raat|bhar|hota|hoti|abhi|bas|pata|chahiye|sakta|sakti|apna|apni|kaise|kyunki|lekin|matlab|gussa|jaagta|jaagti|yaad|mann|papa|mummy|ne|diya|kiya|liya)\b/gi;
 function detectLang(t) {
-  if (/[ऀ-ॿ]/.test(t)) return /(आहे|नाही|मला|वाटत|खूप|काय|माझ|तुम्ही|झाल|करू)/.test(t) ? 'mr' : 'dev';
+  // Devanagari: Marathi or Hindi, by counting words only one of them uses ("करूँ" is Hindi, "करू" Marathi)
+  if (/[ऀ-ॿ]/.test(t)) {
+    const W = '(?<![\\p{L}\\p{M}])(?:%)(?![\\p{L}\\p{M}])';
+    const mr = (t.match(new RegExp(W.replace('%', 'आहे|आहेत|नाही|नाहीत|नाहीये|मला|मी|माझ\\p{L}*|माझं|तुम्ही|तुला|खूप|काय|कसं|आणि|पण|झालं|झाले|झालो|झालेय|कळत|सांग\\p{L}*|वाटतं|वाटतंय|वाटते|येतो|येते|होतं|आत्ता|रात्री|वाईट|सगळं|सगळे|करू|करते|करतो|घेत|लागत|पडतात|पडतं|आम्ही|त्याची|तिची|त्याने|तिने|केलं|केली|बोलणं|घरचे|नको|नकोय|हवं|हवंय|जमत|होतो|होते|असतो|असते|असतं|माझा|माझी|माझे|हल्ली|पुन्हा|आठवते|बसत|तीच|तोच|काहीही|गेलीय'), 'gu')) || []).length;
+    const hi = (t.match(new RegExp(W.replace('%', 'है|हैं|हूँ|हूं|नहीं|मुझे|मैं|मेरा|मेरी|मेरे|रहा|रही|रहे|का|की|के|से|को|में|और|पर|क्या|कुछ|बहुत|करूँ|करता|करती|आता|आती|था|थी|हो|गया|गई|लगता|लगती|अब|सब'), 'gu')) || []).length;
+    // Marathi spellings and endings: ळ, -च्या/-मध्ये, -तंय/-लंय/-लेय/-तात, -ले/-लं past forms
+    const mrForm = (t.match(/ळ|च्या|च्यात|मध्ये|ल्या|त्या|ं(य|ये|स)?(?![\p{L}\p{M}])|(तंय|लंय|लेय|लोय|लीय|लाय|तेय|तोय|तात|तोस|तेस|वी|ण्या)(?![\p{L}\p{M}])/gu) || []).length;
+    const hiForm = (t.match(/(ता|ती|ते|ना)\s+(है|हैं|हूँ|हूं|था|थी)|(?<![\p{L}\p{M}])(नहीं|हूँ|है|मुझे|मैं)(?![\p{L}\p{M}])/gu) || []).length;
+    return mr + 0.6 * mrForm > hi + 0.6 * hiForm ? 'mr' : 'dev';
+  }
   const words = (t.toLowerCase().match(/[a-z]+/g) || []).length;
   const hits = (t.match(HINGLISH) || []).length;
   return hits >= 2 || (words && hits / words >= 0.3) ? 'hi' : 'en';
@@ -1840,8 +1850,10 @@ async function localReply() {
   memory.lastClarified = clarified;
   // the person asked for something other than breathing: if dropping breathing sentences left the reply thin,
   // add one of the other techniques (written by the authors), a different one each time
+  // "no advice, just listen": never pad the reply with tips (the listener style and the talk intent likewise)
+  const listenOnly = memory.persona === 'listener' || (intent || out.intent) === 'talk' || NO_ADVICE_RX.test(user);
   const droppedBreath = limitBreath() && BREATH_RX.test(best.before || '') && !BREATH_RX.test(reply);
-  if (limitBreath() && !clarified && out.risk !== 'high' && (words(reply) < 30 || droppedBreath)) {
+  if (!listenOnly && limitBreath() && !clarified && out.risk !== 'high' && (words(reply) < 30 || droppedBreath)) {
     const tip = freshFrom((intent || out.intent) === 'sleep' ? ALT_SLEEP : ALT_TIPS, recentBotSentences(), reply);
     if (tip) reply += ' ' + tip;
   }
@@ -1853,7 +1865,7 @@ async function localReply() {
     const topic = TOPIC_TIPS[intent || out.intent] ? (intent || out.intent) : 'general';
     if (!ss.some(x => !/\?$/.test(x))) { const o = freshFrom(OPENERS, said); if (o) ss.unshift(o); }
     const qs = ss.filter(x => /\?$/.test(x)), body = ss.filter(x => !/\?$/.test(x));
-    for (let k = 0; k < 2 && words([...body, ...qs].join(' ')) < 35; k++) { const tip = freshFrom(TOPIC_TIPS[topic], said, body.join(' ')) || freshFrom(TOPIC_TIPS.general, said, body.join(' ')); if (!tip) break; body.push(tip); }
+    for (let k = 0; !listenOnly && k < 2 && words([...body, ...qs].join(' ')) < 35; k++) { const tip = freshFrom(TOPIC_TIPS[topic], said, body.join(' ')) || freshFrom(TOPIC_TIPS.general, said, body.join(' ')); if (!tip) break; body.push(tip); }
     if (!qs.length) { const q = freshFrom(TOPIC_QS[topic] || TOPIC_QS.general, said) || freshFrom(TOPIC_QS.general, said); if (q) qs.push(q); }
     reply = [...body, ...qs.slice(-1)].join(' ');
   }
